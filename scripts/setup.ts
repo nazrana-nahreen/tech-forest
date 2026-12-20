@@ -3,7 +3,7 @@
  * and creates the first admin from ADMIN_EMAIL / ADMIN_PASSWORD.
  * Stop the dev server first when using the embedded database (PGlite).
  */
-import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { hashPassword } from 'better-auth/crypto';
@@ -18,6 +18,9 @@ for (const f of ['.env.local', '.env']) {
   }
 }
 
+/** Deployed without a database: pack the catalogue into a file so the site can still be looked at. */
+const PREVIEW = !!process.env.VERCEL && !process.env.DATABASE_URL;
+
 async function connect() {
   const url = process.env.DATABASE_URL;
   if (url && /^postgres(ql)?:\/\//.test(url)) {
@@ -31,6 +34,19 @@ async function connect() {
   const { PGlite } = await import('@electric-sql/pglite');
   const { drizzle } = await import('drizzle-orm/pglite');
   const { migrate } = await import('drizzle-orm/pglite/migrator');
+  if (PREVIEW) {
+    const client = new PGlite();
+    const db = drizzle(client, { schema });
+    return {
+      db, migrate: () => migrate(db, { migrationsFolder: './drizzle' }),
+      close: async () => {
+        const dump = await client.dumpDataDir('none');
+        mkdirSync('./.preview', { recursive: true });
+        writeFileSync('./.preview/db.tar', Buffer.from(await dump.arrayBuffer()));
+        await client.close();
+      },
+    };
+  }
   const dir = process.env.PGLITE_DIR || './.data/pg';
   mkdirSync(dir, { recursive: true });
   const client = new PGlite(dir);
@@ -144,9 +160,8 @@ function extras(p: P) {
 }
 
 async function main() {
-  if (process.env.VERCEL && !process.env.DATABASE_URL) {
-    throw new Error('DATABASE_URL is missing. In Vercel open Storage, create a Neon Postgres database, connect it to this project, then redeploy.');
-  }
+  if (PREVIEW) console.warn('! DATABASE_URL is not set: building a PREVIEW. Nothing visitors send is saved. Connect a Postgres database (Vercel → Storage → Neon) and redeploy to go live.');
+  else if (process.env.VERCEL && !process.env.BETTER_AUTH_SECRET) throw new Error('BETTER_AUTH_SECRET is missing. Add it in Vercel → Environment Variables, then redeploy.');
   const { db, migrate, close } = await connect();
   console.log('• applying migrations…');
   await migrate();
@@ -224,8 +239,10 @@ async function main() {
 
   const email = (process.env.ADMIN_EMAIL || '').toLowerCase().trim();
   const pass = process.env.ADMIN_PASSWORD || '';
-  if (process.env.VERCEL && /^(change|password|admin)/i.test(pass)) throw new Error('Choose a strong ADMIN_PASSWORD before going live.');
-  if (email && pass) {
+  const weak = !!process.env.VERCEL && /^(change|password|admin)/i.test(pass);
+  if (PREVIEW || weak) {
+    console.log(weak ? '! ADMIN_PASSWORD is too easy, so no admin was created' : '• preview: no admin account');
+  } else if (email && pass) {
     const existing = await db.select().from(schema.user).where(eq(schema.user.email, email));
     if (existing.length === 0) {
       const id = randomUUID();

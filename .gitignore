@@ -47,6 +47,7 @@ public/uploads/*
 # the shop's own product photos, needed on hosts without a disk
 !public/uploads/tf-*.webp
 vercel-env*.txt
+.preview/
 !.env.example
 
 # local editor settings

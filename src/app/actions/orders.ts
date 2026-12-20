@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { db, schema } from '@/lib/db';
 import { getUser } from '@/lib/auth';
+import { PREVIEW_ERROR, isPreview } from '@/lib/preview';
 import { makeCode, shippingFor } from '@/lib/codes';
 import { DISTRICTS, bdPhone } from '@/lib/utils';
 import { initPayment, onlinePaymentEnabled } from '@/lib/sslcommerz';
@@ -36,6 +37,7 @@ export async function rememberOrder(code: string) {
 }
 
 export async function placeOrder(input: unknown): Promise<CheckoutResult> {
+  if (isPreview) return { ok: false, error: PREVIEW_ERROR };
   const user = await getUser();
   if (!user) return { ok: false, error: 'Please log in to place your order. Your cart is saved.' };
   const parsed = Checkout.safeParse(input);

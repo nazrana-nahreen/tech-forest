@@ -3,6 +3,8 @@ import { drizzle as drizzleLite, type PgliteDatabase } from 'drizzle-orm/pglite'
 import { drizzle as drizzlePg } from 'drizzle-orm/postgres-js';
 import { PGlite } from '@electric-sql/pglite';
 import postgres from 'postgres';
+import { readFileSync } from 'node:fs';
+import { PREVIEW_DB, isPreview } from '../preview';
 import * as schema from './schema';
 
 export type DB = PgliteDatabase<typeof schema>;
@@ -21,7 +23,9 @@ function create(): DB {
   // `next build` loads this file in several workers at once, and two processes must never open the same
   // PGlite folder. Pages are rendered per request, so the build only needs an empty in-memory database.
   const building = process.env.NEXT_PHASE === 'phase-production-build';
-  const client = building ? new PGlite() : new PGlite(process.env.PGLITE_DIR || './.data/pg');
+  const client = building ? new PGlite()
+    : isPreview ? new PGlite({ loadDataDir: new Blob([readFileSync(PREVIEW_DB)]) })
+    : new PGlite(process.env.PGLITE_DIR || './.data/pg');
   return drizzleLite(client, { schema });
 }
 

@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   // Pages here are per-user and read the database on every request, so the
   // classic dynamic model is used instead of Cache Components.
   serverExternalPackages: ['@electric-sql/pglite'],
+  // the preview database (see src/lib/preview.ts) and the engine files it needs on serverless hosts
+  outputFileTracingIncludes: { '/**': ['./.preview/**', './node_modules/@electric-sql/pglite/dist/*.{js,cjs,wasm,data}'] },
   images: { formats: ['image/avif', 'image/webp'] },
   async redirects() {
     return [

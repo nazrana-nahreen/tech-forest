@@ -3,13 +3,17 @@ import { betterAuth } from 'better-auth';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { nextCookies } from 'better-auth/next-js';
+import { randomBytes } from 'node:crypto';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { db, schema } from './db';
+import { isPreview } from './preview';
 import { publicUrl } from './site-url';
 
 export const auth = betterAuth({
   baseURL: publicUrl(),
+  // a preview has no accounts to protect; a real deployment must set BETTER_AUTH_SECRET
+  ...(isPreview && !process.env.BETTER_AUTH_SECRET ? { secret: randomBytes(32).toString('hex') } : {}),
   database: drizzleAdapter(db, {
     provider: 'pg',
     schema: { user: schema.user, session: schema.session, account: schema.account, verification: schema.verification },

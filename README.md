@@ -60,6 +60,7 @@ Without these values, online payment shows as “coming soon” and checkout use
 1. **Import** this repository in Vercel (framework: Next.js, root folder: `/`).
 2. **Database:** Storage → create a *Neon* Postgres database and connect it to the project. It sets `DATABASE_URL`.
 3. **Settings → Environment Variables:** add the values from `.env.example`. Needed: `BETTER_AUTH_SECRET` (long random text), `ADMIN_EMAIL`, a strong `ADMIN_PASSWORD`, and the `NEXT_PUBLIC_SHOP_*` details. Leave out `BETTER_AUTH_URL` and `NEXT_PUBLIC_SITE_URL` until you have your own domain.
+   Without a database the site still deploys, as a **preview**: everything can be looked at, but nothing visitors send is saved.
 4. **Deploy.** `npm run vercel-build` creates the tables, adds the sample catalogue once and creates the admin.
 
 Good to know:

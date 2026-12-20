@@ -7,6 +7,7 @@ import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { FloatingDock } from '@/components/floating-dock';
 import { getUser } from '@/lib/auth';
+import { isPreview } from '@/lib/preview';
 import { publicUrl } from '@/lib/site-url';
 import { SHOP } from '@/lib/utils';
 import { freeOver } from '@/lib/codes';
@@ -33,6 +34,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="flex min-h-full flex-col">
         <MotionConfig reducedMotion="user">
           <CartProvider member={!!user}>
+            {isPreview && <p className="bg-amber px-4 py-1.5 text-center text-xs font-medium text-bark-deep">Preview site: orders, bookings and accounts are not saved yet.</p>}
             <Header />
             <main className="flex-1">{children}</main>
             <Footer />

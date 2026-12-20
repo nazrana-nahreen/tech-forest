@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { db, schema } from '@/lib/db';
 import { getUser } from '@/lib/auth';
+import { PREVIEW_ERROR, isPreview } from '@/lib/preview';
 import { makeCode, pickupFee } from '@/lib/codes';
 import { DISTRICTS, PICKUP_SLOTS, bdPhone } from '@/lib/utils';
 
@@ -33,6 +34,7 @@ const Repair = z.object({
   .refine((d) => d.dropoff !== 'home-pickup' || !!d.preferredDate, { message: 'Choose a pickup date', path: ['preferredDate'] });
 
 export async function bookRepair(_: ReqState, fd: FormData): Promise<ReqState> {
+  if (isPreview) return { error: PREVIEW_ERROR };
   const parsed = Repair.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
@@ -67,6 +69,7 @@ const Project = z.object({
 });
 
 export async function requestProject(_: ReqState, fd: FormData): Promise<ReqState> {
+  if (isPreview) return { error: PREVIEW_ERROR };
   const user = await getUser();
   if (!user) return { error: 'Please log in to your student account first.' };
   const parsed = Project.safeParse(Object.fromEntries(fd));
@@ -93,6 +96,7 @@ export async function acceptQuote(code: string) {
 /* ---------------- Contact ---------------- */
 const Contact = z.object({ name: z.string().trim().min(2).max(80), email: z.email().max(120), message: z.string().trim().min(5).max(2000) });
 export async function sendMessage(_: ReqState, fd: FormData): Promise<ReqState> {
+  if (isPreview) return { error: PREVIEW_ERROR };
   const parsed = Contact.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: 'Please fill in your name, a valid email and a message.' };
   await db.insert(schema.messages).values(parsed.data);
