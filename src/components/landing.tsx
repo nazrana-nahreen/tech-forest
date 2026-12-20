@@ -127,7 +127,7 @@ export function ForestHero() {
     >
       {/* moon glow */}
       <motion.div style={{ y: moonY }} className="pointer-events-none absolute right-[12%] top-[8%] size-[340px] rounded-full bg-[radial-gradient(circle,rgb(242_161_58/.55),rgb(232_105_42/.15)_45%,transparent_70%)] blur-sm" />
-      <motion.div style={{ y: moonY }} className="pointer-events-none absolute right-[16%] top-[13%] size-28 lg:right-[33%] rounded-full bg-gradient-to-br from-[#ffe3b0] to-amber shadow-[0_0_80px_30px_rgb(242_161_58/.35)]" />
+      <motion.div style={{ y: moonY }} className="pointer-events-none absolute right-[14%] top-[46%] size-20 lg:right-[33%] lg:top-[13%] lg:size-28 rounded-full bg-gradient-to-br from-[#ffe3b0] to-amber shadow-[0_0_80px_30px_rgb(242_161_58/.35)]" />
       {/* stars */}
       <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(1px_1px_at_20%_15%,#fff,transparent),radial-gradient(1px_1px_at_70%_8%,#fff,transparent),radial-gradient(1.5px_1.5px_at_45%_25%,#ffe3b0,transparent),radial-gradient(1px_1px_at_85%_30%,#fff,transparent),radial-gradient(1px_1px_at_10%_35%,#fff,transparent),radial-gradient(1px_1px_at_58%_12%,#fff,transparent)]" />
 
