@@ -1,8 +1,10 @@
 'use client';
+import { useT } from '@/components/lang';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /** Six boxes for an SMS code. Supports paste and phone autofill (one-time-code). */
 export function OtpInput({ name = 'code', length = 6 }: { name?: string; length?: number }) {
+  const tr = useT();
   const [vals, setVals] = useState<string[]>(Array(length).fill(''));
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   const put = (from: number, text: string) => {
@@ -14,7 +16,7 @@ export function OtpInput({ name = 'code', length = 6 }: { name?: string; length?
     refs.current[Math.min(length - 1, from + digits.length)]?.focus();
   };
   return (
-    <div className="flex justify-between gap-2" role="group" aria-label="One-time code">
+    <div className="flex justify-between gap-2" role="group" aria-label={tr("One-time code")}>
       <input type="hidden" name={name} value={vals.join('')} />
       {vals.map((v, i) => (
         <input
@@ -23,7 +25,7 @@ export function OtpInput({ name = 'code', length = 6 }: { name?: string; length?
           value={v}
           inputMode="numeric"
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
-          aria-label={`Digit ${i + 1}`}
+          aria-label={tr(`Digit ${i + 1}`)}
           autoFocus={i === 0}
           maxLength={i === 0 ? length : 1}
           onChange={(e) => {

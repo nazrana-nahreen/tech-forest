@@ -1,3 +1,4 @@
+import { T } from '@/components/lang';
 import Link from 'next/link';
 import { Crumbs } from '@/components/crumbs';
 import { notFound } from 'next/navigation';
@@ -31,29 +32,29 @@ export default async function OfferPage({ params }: PageProps<'/offers/[slug]'>)
       <Crumbs items={[['Offers', '/offers'], [o.title]]} />
       <article className="mx-auto mt-6 max-w-3xl rounded-2xl bg-paper p-5 shadow-soft ring-1 ring-bark/5 md:p-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <Link href="/offers" className="flex items-center gap-2 font-sans text-xl font-semibold"><ArrowLeft className="size-5" /> Offer details</Link>
-          {ended ? <span className="chip bg-bark text-cream">Offer ended</span> : (
-            <div className="flex items-center gap-3"><span className="text-xs font-semibold uppercase tracking-[.2em] text-muted">Offer ends in</span><Countdown to={o.endsAt.toISOString()} /></div>
+          <Link href="/offers" className="flex items-center gap-2 font-sans text-xl font-semibold"><ArrowLeft className="size-5" /> <T>Offer details</T></Link>
+          {ended ? <span className="chip bg-bark text-cream"><T>Offer ended</T></span> : (
+            <div className="flex items-center gap-3"><span className="text-xs font-semibold uppercase tracking-[.2em] text-muted"><T>Offer ends in</T></span><Countdown to={o.endsAt.toISOString()} /></div>
           )}
         </div>
         <OfferPoster offer={o} className="mt-6 aspect-[4/3]" />
-        <h1 className="mt-6 font-sans text-3xl font-semibold">{o.title}</h1>
+        <h1 className="mt-6 font-sans text-3xl font-semibold"><T>{o.title}</T></h1>
         <p className="mt-2 flex flex-wrap gap-5 border-b border-bark/10 pb-4 text-sm text-muted">
-          <span className="flex items-center gap-1.5"><CalendarDays className="size-4" />{fmtDate(o.startsAt)} – {fmtDate(o.endsAt)}</span>
-          <span className="flex items-center gap-1.5"><Store className="size-4" />{o.outlet}</span>
+          <span className="flex items-center gap-1.5"><CalendarDays className="size-4" /><T>{fmtDate(o.startsAt)}</T> – <T>{fmtDate(o.endsAt)}</T></span>
+          <span className="flex items-center gap-1.5"><Store className="size-4" /><T>{o.outlet}</T></span>
         </p>
-        <div className="bangla mt-5 space-y-3 leading-relaxed text-bark/90">{o.body.split(/\n\s*\n/).map((t, i) => <p key={i} className={i === 0 ? 'font-semibold' : ''}>{t}</p>)}</div>
+        <div className="bangla mt-5 space-y-3 leading-relaxed text-bark/90">{o.body.split(/\n\s*\n/).map((t, i) => <p key={i} className={i === 0 ? 'font-semibold' : ''}><T>{t}</T></p>)}</div>
         {o.terms.length > 0 && (
           <>
-            <h2 className="bangla mt-8 font-sans text-lg font-semibold">শর্তাবলী (Terms)</h2>
-            <ul className="bangla mt-2 list-disc space-y-1 pl-5 text-sm text-bark/85">{o.terms.map((t) => <li key={t}>{t}</li>)}</ul>
+            <h2 className="mt-8 font-sans text-lg font-semibold"><T>Terms</T></h2>
+            <ul className="bangla mt-2 list-disc space-y-1 pl-5 text-sm text-bark/85">{o.terms.map((t) => <li key={t}><T>{t}</T></li>)}</ul>
           </>
         )}
         <div className="mt-8"><ShareButtons title={o.title} /></div>
       </article>
       {items.length > 0 && (
         <section className="mx-auto mt-9 max-w-7xl px-4 lg:px-6">
-          <h2 className="text-3xl font-bold text-forest">Products in this offer</h2>
+          <h2 className="text-3xl font-bold text-forest"><T>Products in this offer</T></h2>
           <div className="mt-6"><ProductGrid items={items} wished={wished} /></div>
         </section>
       )}

@@ -1,3 +1,4 @@
+import { T } from '@/components/lang';
 import Image from 'next/image';
 import type { Offer } from '@/lib/db/schema';
 import { cn, fmtDate } from '@/lib/utils';
@@ -17,13 +18,13 @@ export function OfferPoster({ offer, className }: { offer: Pick<Offer, 'title' |
       <div className="rings absolute -bottom-32 -left-20 -z-10 size-72 opacity-25" />
       <div className="flex items-center justify-between">
         <Image src="/images/logo.webp" alt="" width={52} height={52} className="rounded-full ring-2 ring-cream/30" />
-        <span className="rounded-full bg-cream/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[.2em] backdrop-blur">Tech Forest offer</span>
+        <span className="rounded-full bg-cream/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[.2em] backdrop-blur"><T>Tech Forest offer</T></span>
       </div>
       <div>
-        <p className="font-display text-[clamp(2rem,6vw,3.6rem)] font-bold leading-[0.95]">{offer.title}</p>
-        <p className="mt-3 line-clamp-3 max-w-sm text-sm text-cream/80">{offer.summary}</p>
+        <p className="font-display text-[clamp(2rem,6vw,3.6rem)] font-bold leading-[0.95]"><T>{offer.title}</T></p>
+        <p className="mt-3 line-clamp-3 max-w-sm text-sm text-cream/80"><T>{offer.summary}</T></p>
       </div>
-      <p className="text-xs font-semibold text-amber">{fmtDate(offer.startsAt)} – {fmtDate(offer.endsAt)}</p>
+      <p className="text-xs font-semibold text-amber"><T>{fmtDate(offer.startsAt)}</T> – <T>{fmtDate(offer.endsAt)}</T></p>
     </div>
   );
 }

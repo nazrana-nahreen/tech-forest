@@ -1,3 +1,4 @@
+import { T } from '@/components/lang';
 import Image from 'next/image';
 import Link from 'next/link';
 import { GraduationCap, Heart, PackageSearch, Truck, Wrench } from 'lucide-react';
@@ -9,26 +10,26 @@ export function AuthShell({ title, sub, crumb, children }: { title: string; sub:
         <div className="rings pointer-events-none absolute -right-40 -top-40 size-[520px] animate-spin-slow opacity-40" />
         <Link href="/" className="flex items-center gap-3">
           <Image src="/images/logo.webp" alt="" width={56} height={56} className="rounded-full" />
-          <span className="font-display text-2xl font-bold">Tech Forest</span>
+          <span className="font-display text-2xl font-bold"><T>Tech Forest</T></span>
         </Link>
         <div>
-          <h2 className="text-5xl font-bold leading-tight">One account for<br />everything tech.</h2>
+          <h2 className="text-5xl font-bold leading-tight"><T>One account for</T><br /><T>everything tech.</T></h2>
           <ul className="mt-8 space-y-4 text-cream/85">
             {[[PackageSearch, 'Track orders and payments'], [Wrench, 'Book repairs with home pickup'], [GraduationCap, 'Students: request and follow project builds'], [Heart, 'Save products and compare them'], [Truck, 'Saved addresses for faster checkout']].map(([I, t]) => {
               const Icon = I as typeof Heart;
-              return <li key={t as string} className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-cream/10"><Icon className="size-5 text-amber" /></span>{t as string}</li>;
+              return <li key={t as string} className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-cream/10"><Icon className="size-5 text-amber" /></span><T>{t as string}</T></li>;
             })}
           </ul>
         </div>
-        <p className="text-xs text-cream/60">Your mobile number is verified by SMS. We never share it.</p>
+        <p className="text-xs text-cream/60"><T>Your mobile number is verified by SMS. We never share it.</T></p>
       </div>
       <div className="grain px-4 py-10">
         <div className="mx-auto w-full max-w-md">
           <nav className="mb-8 text-xs text-muted" aria-label="Breadcrumb">
-            <Link href="/" className="hover:text-forest">Home</Link> / <Link href="/account" className="hover:text-forest">Account</Link> / <span className="text-ink">{crumb}</span>
+            <Link href="/" className="hover:text-forest"><T>Home</T></Link> / <Link href="/account" className="hover:text-forest"><T>Account</T></Link> / <span className="text-ink"><T>{crumb}</T></span>
           </nav>
-          <h1 className="text-4xl font-bold text-forest">{title}</h1>
-          <p className="mt-2 text-muted">{sub}</p>
+          <h1 className="text-4xl font-bold text-forest"><T>{title}</T></h1>
+          <p className="mt-2 text-muted"><T>{sub}</T></p>
           <div className="mt-8">{children}</div>
         </div>
       </div>

@@ -1,4 +1,5 @@
 'use client';
+import { T, useT } from '@/components/lang';
 /* Products standing on shelves and steps, like a photo studio set. All positions are units of a 600 x 440 stage. */
 import Image from 'next/image';
 import Link from 'next/link';
@@ -72,8 +73,8 @@ export function SceneCard({ title, text, href, set, image }: { title: string; te
   return (
     <Link href={href} className="shelf group relative flex flex-col justify-between overflow-hidden rounded-2xl shadow-soft ring-1 ring-forest/5 transition-shadow hover:shadow-lift">
       <span className="relative z-10 block px-5 pt-6 text-center">
-        <span className="block text-xl font-semibold text-ink group-hover:text-forest">{title}</span>
-        <span className="mx-auto mt-1 block max-w-sm text-[13px] text-muted">{text}</span>
+        <span className="block text-xl font-semibold text-ink group-hover:text-forest"><T>{title}</T></span>
+        <span className="mx-auto mt-1 block max-w-sm text-[13px] text-muted"><T>{text}</T></span>
       </span>
       {set && <Scene name={set} className="-mt-4 md:-mt-10" />}
       {image && (
@@ -89,6 +90,7 @@ export function SceneCard({ title, text, href, set, image }: { title: string; te
 /* ---------------- tabs with a set and six products ---------------- */
 export type ShowTab = { key: SetName; label: string; title: string; copy: string; cta: string; href: string; items: Card[] };
 export function ShowcaseTabs({ tabs }: { tabs: ShowTab[] }) {
+  const tr = useT();
   const [at, setAt] = useState(0);
   const [hold, setHold] = useState(false);
   const ref = useRef<HTMLElement>(null);
@@ -102,20 +104,20 @@ export function ShowcaseTabs({ tabs }: { tabs: ShowTab[] }) {
   return (
     <section ref={ref} className="shelf overflow-hidden" onPointerEnter={() => setHold(true)} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHold(false); }} onFocus={() => setHold(true)}>
       <div className="mx-auto max-w-7xl px-4 pb-8 lg:px-6">
-        <div role="tablist" aria-label="Featured products" className="no-scrollbar flex gap-6 overflow-x-auto border-b border-forest/20 pt-4 sm:justify-center sm:gap-9">
+        <div role="tablist" aria-label={tr("Featured products")} className="no-scrollbar flex gap-6 overflow-x-auto border-b border-forest/20 pt-4 sm:justify-center sm:gap-9">
           {tabs.map((x, i) => (
             <button key={x.key} role="tab" aria-selected={i === at} onClick={() => { setAt(i); setHold(true); }}
               className={cn('relative whitespace-nowrap border-b-[3px] pb-2.5 pt-1 text-sm font-medium transition-colors', i === at ? 'border-forest text-ink' : 'border-transparent text-muted hover:text-ink')}>
-              {x.label}
+              <T>{x.label}</T>
             </button>
           ))}
         </div>
         <div key={t.key} role="tabpanel">
           <div className="grid items-center gap-x-8 pt-8 lg:grid-cols-[1fr_1.15fr] lg:pt-2">
             <motion.div initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }} className="lg:pb-16">
-              <h2 className="max-w-md text-3xl font-semibold leading-tight md:text-4xl">{t.title}</h2>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-ink/70">{t.copy}</p>
-              <Link href={t.href} className="mt-5 inline-flex h-10 items-center rounded-full border border-ink px-5 text-sm font-medium transition hover:bg-forest hover:text-cream">{t.cta} &gt;</Link>
+              <h2 className="max-w-md text-3xl font-semibold leading-tight md:text-4xl"><T>{t.title}</T></h2>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-ink/70"><T>{t.copy}</T></p>
+              <Link href={t.href} className="mt-5 inline-flex h-10 items-center rounded-full border border-ink px-5 text-sm font-medium transition hover:bg-forest hover:text-cream"><T>{t.cta}</T> <T>&gt;</T></Link>
             </motion.div>
             <Scene name={t.key} className="mx-auto max-w-[590px] lg:-mt-8" />
           </div>
@@ -134,12 +136,12 @@ function MiniCard({ p, i }: { p: Card; i: number }) {
   return (
     <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.06, duration: 0.5 }}>
       <Link href={`/product/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl bg-paper/90 text-center shadow-soft transition hover:shadow-lift">
-        <span className="bg-forest py-1 text-[11.5px] font-medium text-cream">{off > 0 ? `${off}% off` : p.isNew ? 'New' : p.brand ?? p.categoryName}</span>
+        <span className="bg-forest py-1 text-[11.5px] font-medium text-cream"><T>{off > 0 ? `${off}% off` : p.isNew ? 'New' : p.brand ?? p.categoryName}</T></span>
         <span className="grid aspect-square place-items-center p-3">
           {p.images[0] ? <img src={p.images[0]} alt="" loading="lazy" className="size-full object-contain" /> : <ProductArt icon={p.categoryIcon} name={p.name} hex={p.colors[0]?.hex} className="size-[88%] transition-transform duration-500 group-hover:scale-105" />}
         </span>
-        <span className="line-clamp-2 min-h-[2.7em] flex-1 px-2 text-[12.5px] leading-snug">{p.name}</span>
-        <span className="mt-2 bg-forest py-1 text-[12.5px] font-bold text-cream">{priceText(p.price)}</span>
+        <span className="line-clamp-2 min-h-[2.7em] flex-1 px-2 text-[12.5px] leading-snug"><T>{p.name}</T></span>
+        <span className="mt-2 bg-forest py-1 text-[12.5px] font-bold text-cream"><T>{priceText(p.price)}</T></span>
       </Link>
     </motion.div>
   );

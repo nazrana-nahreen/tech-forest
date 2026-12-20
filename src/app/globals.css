@@ -23,7 +23,7 @@
   --color-muted: #66706a;
 
   --font-display: var(--font-poppins), var(--font-bangla), system-ui, sans-serif;
-  --font-nav: var(--font-condensed), var(--font-poppins), sans-serif;
+  --font-nav: var(--font-condensed), var(--font-bangla), var(--font-poppins), sans-serif;
   --font-sans: var(--font-poppins), var(--font-bangla), system-ui, sans-serif;
 
   /* calm type scale: the root is 15px, small text never drops below 12px */
@@ -148,3 +148,8 @@
   /* the home page always animates */
   body:not(:has(.home-motion)) *, body:not(:has(.home-motion)) *::before, body:not(:has(.home-motion)) *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* Bangla letters join up, so wide letter spacing breaks words apart; the tiniest sizes also need a little more room */
+html[lang='bn'] :is(h1, h2, h3, .eyebrow, .font-display, .tab, [class*='tracking-']) { letter-spacing: 0; }
+html[lang='bn'] .eyebrow { font-size: 13px; }
+html[lang='bn'] [class*='text-[8px]'] { font-size: 10.5px; }

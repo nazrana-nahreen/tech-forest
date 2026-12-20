@@ -28,16 +28,21 @@ export function slugify(s: string) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 80);
 }
 
+/** The environment value, or the shop's own detail when it is unset or still the sample text from .env.example. */
+const own = (v: string | undefined, shop: string) => (v && !/XXX|^Your shop/.test(v) ? v : shop);
+
 export const SHOP = {
-  phone: process.env.NEXT_PUBLIC_SHOP_PHONE || '+880 1XXX-XXXXXX',
-  whatsapp: process.env.NEXT_PUBLIC_SHOP_WHATSAPP || '',
-  email: process.env.NEXT_PUBLIC_SHOP_EMAIL || 'hello@techforest.shop',
-  address: process.env.NEXT_PUBLIC_SHOP_ADDRESS || 'Your shop address, City',
-  hours: process.env.NEXT_PUBLIC_SHOP_HOURS || 'Sat–Thu · 10:00–21:00',
-  district: process.env.NEXT_PUBLIC_SHOP_DISTRICT || 'Chattogram',
+  phone: own(process.env.NEXT_PUBLIC_SHOP_PHONE, '01316-762963'),
+  whatsapp: own(process.env.NEXT_PUBLIC_SHOP_WHATSAPP, '8801316762963'),
+  email: own(process.env.NEXT_PUBLIC_SHOP_EMAIL, 'hello@techforest.shop'),
+  address: own(process.env.NEXT_PUBLIC_SHOP_ADDRESS, 'Port Main Market, Bandar, Chattogram 4100, Bangladesh'),
+  hours: own(process.env.NEXT_PUBLIC_SHOP_HOURS, 'Sat–Thu · 10:00–21:00'),
+  district: own(process.env.NEXT_PUBLIC_SHOP_DISTRICT, 'Chattogram'),
   /** Google Maps search text or "lat,lng" for the shop pin */
-  map: process.env.NEXT_PUBLIC_SHOP_MAP || process.env.NEXT_PUBLIC_SHOP_ADDRESS || '',
-  facebook: process.env.NEXT_PUBLIC_SHOP_FACEBOOK || '',
+  map: own(process.env.NEXT_PUBLIC_SHOP_MAP, 'Port Main Market, Bandar, Chattogram 4100'),
+  facebook: own(process.env.NEXT_PUBLIC_SHOP_FACEBOOK, 'https://www.facebook.com/techforest26'),
+  /** The YouTube icon shows once the channel link is set. */
+  youtube: own(process.env.NEXT_PUBLIC_SHOP_YOUTUBE, ''),
 };
 
 export const mapEmbed = (q: string) => `https://www.google.com/maps?q=${encodeURIComponent(q)}&z=17&output=embed`;

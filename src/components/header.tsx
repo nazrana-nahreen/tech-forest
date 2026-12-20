@@ -1,3 +1,5 @@
+import { T } from '@/components/lang';
+import { getT } from '@/lib/lang';
 import Link from 'next/link';
 import Image from 'next/image';
 import { getUser } from '@/lib/auth';
@@ -8,6 +10,7 @@ import { HeaderBar, HeaderNav, type MenuDef } from './header-client';
 const KIND_ICON: Record<string, string> = { drone: 'drone', robotics: 'robot', iot: 'wifi', science: 'flask', electronics: 'board', software: 'code' };
 
 export async function Header() {
+  const tr = await getT();
   const [user, categories, offers] = await Promise.all([getUser(), getCategories(), activeOffers()]);
   const menus: MenuDef[] = [
     {
@@ -32,11 +35,11 @@ export async function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-forest/10 bg-paper/95 shadow-[0_1px_6px_rgb(18_48_27/.12)] backdrop-blur-xl">
       <div className="mx-auto flex h-[60px] max-w-7xl items-center gap-3 px-4 lg:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Tech Forest home">
+        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={tr("Tech Forest home")}>
           <Image src="/images/logo.webp" alt="" width={38} height={38} className="rounded-full ring-2 ring-forest/15" priority />
           <span className="block leading-none">
-            <span className="block font-nav text-[21px] font-extrabold uppercase tracking-tight text-forest">Tech Forest</span>
-            <span className="mt-0.5 block text-[8px] font-semibold uppercase tracking-[.12em] text-ember">Accessories & Service</span>
+            <span className="block font-nav text-[21px] font-extrabold uppercase tracking-tight text-forest"><T>Tech Forest</T></span>
+            <span className="mt-0.5 block text-[8px] font-semibold uppercase tracking-[.12em] text-ember"><T>Accessories & Service</T></span>
           </span>
         </Link>
         <HeaderNav menus={menus} />

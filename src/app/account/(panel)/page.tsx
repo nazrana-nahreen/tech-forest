@@ -1,3 +1,4 @@
+import { T } from '@/components/lang';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import {
@@ -31,12 +32,12 @@ export default async function Dashboard() {
     <>
       <PanelHead title="My account" />
       <div className="logs relative overflow-hidden rounded-3xl p-6 text-cream">
-        <p className="text-sm text-cream/70">{greet},</p>
-        <p className="font-display text-3xl font-bold">{user.name}</p>
-        <p className="mt-1 text-sm text-cream/70">{user.phone ?? ''}{user.role === 'student' && user.institution ? ` · ${user.institution}` : ''}</p>
+        <p className="text-sm text-cream/70"><T>{greet}</T>,</p>
+        <p className="font-display text-3xl font-bold"><T>{user.name}</T></p>
+        <p className="mt-1 text-sm text-cream/70"><T>{user.phone ?? ''}</T><T>{user.role === 'student' && user.institution ? ` · ${user.institution}` : ''}</T></p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <Link href="/accessories" className="btn btn-ember btn-sm">Shop now</Link>
-          <Link href="/servicing?pickup=1#book" className="btn btn-sm bg-cream/10 text-cream ring-1 ring-cream/25"><Truck className="size-4" /> Book home pickup</Link>
+          <Link href="/accessories" className="btn btn-ember btn-sm"><T>Shop now</T></Link>
+          <Link href="/servicing?pickup=1#book" className="btn btn-sm bg-cream/10 text-cream ring-1 ring-cream/25"><Truck className="size-4" /> <T>Book home pickup</T></Link>
         </div>
       </div>
 
@@ -47,18 +48,18 @@ export default async function Dashboard() {
             <div key={t as string} className="rounded-3xl bg-paper p-5 shadow-soft ring-1 ring-bark/5">
               <Icon className="size-5 text-ember" />
               <b className="mt-2 block font-display text-3xl">{n as number}</b>
-              <span className="text-sm">{t as string}</span><span className="block text-xs text-muted">{s as string}</span>
+              <span className="text-sm"><T>{t as string}</T></span><span className="block text-xs text-muted"><T>{s as string}</T></span>
             </div>
           );
         })}
       </div>
 
-      <h2 className="mt-7 font-sans text-xl font-semibold">Manage your account</h2>
+      <h2 className="mt-7 font-sans text-xl font-semibold"><T>Manage your account</T></h2>
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {TILES.map((t) => (
           <Link key={t.href} href={t.href} className="group grid place-items-center gap-2 rounded-3xl bg-paper p-5 text-center shadow-soft ring-1 ring-bark/5 transition hover:-translate-y-1 hover:ring-ember/40">
             <span className="grid size-12 place-items-center rounded-2xl bg-sand text-forest transition group-hover:bg-ember group-hover:text-white"><t.icon className="size-6" /></span>
-            <span className="text-sm font-medium">{t.label}</span>
+            <span className="text-sm font-medium"><T>{t.label}</T></span>
           </Link>
         ))}
       </div>

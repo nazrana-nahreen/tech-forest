@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 /* Hero picture: boxes, cart and gadgets cut into layers. In a loop the gadgets jump into the orange box, the box shakes and
    opens, they float out, then settle back down. All positions are pixels of the artwork, 1024 wide. */
 import { useRef } from 'react';
@@ -60,6 +61,7 @@ const RIGHT = flap('M488 349L544 353L544 353L488 349Z', 'M488 349L544 353L572 37
 const art = 'pointer-events-none absolute inset-0 size-full overflow-visible';
 
 export function HeroScene() {
+  const tr = useT();
   const ref = useRef<HTMLDivElement>(null);
   const run = useInView(ref, { margin: '100px' }); // rest while scrolled away
   const loop = <A, T>(animate: A, transition: T) => (run ? { animate, transition } : {});
@@ -67,7 +69,7 @@ export function HeroScene() {
   return (
     <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 1, ease: [0.22, 1, 0.36, 1] }}
       className="relative mx-auto w-full max-w-[560px] lg:max-w-[610px]">
-      <div ref={ref} role="img" aria-label="Headphones, a camera, a watch, a phone and earbuds floating out of a Tech Forest delivery box"
+      <div ref={ref} role="img" aria-label={tr("Headphones, a camera, a watch, a phone and earbuds floating out of a Tech Forest delivery box")}
         className="relative isolate [container-type:inline-size]" style={{ aspectRatio: `${W} / ${H}` }}>
         <div className="absolute -left-[4%] -top-[6%] size-[62%] rounded-full bg-[radial-gradient(circle,rgb(247_226_184/.5),rgb(242_161_58/.2)_45%,transparent_70%)]" />
         {/* a patch of light with soft shadows in it, so things stand on something */}

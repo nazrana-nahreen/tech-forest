@@ -1,3 +1,4 @@
+import { T } from '@/components/lang';
 import { Crumbs, PageBanner } from '@/components/crumbs';
 import type { Metadata } from 'next';
 import { Check, X } from 'lucide-react';
@@ -16,32 +17,32 @@ export default async function Warranty() {
           {brands.map((b) => (
             <div key={b.slug} className="card flex items-center gap-4 p-5">
               <span className="grid size-11 place-items-center rounded-2xl font-display text-xl font-bold text-white" style={{ background: b.color }}>{b.name.charAt(0)}</span>
-              <span><b className="block text-lg">{b.name}</b><span className="text-sm text-muted">{b.warrantyMonths} months warranty</span></span>
+              <span><b className="block text-lg"><T>{b.name}</T></b><span className="text-sm text-muted">{b.warrantyMonths} <T>months warranty</T></span></span>
             </div>
           ))}
           <div className="card flex items-center gap-4 p-5 ring-2 ring-ember/30">
             <span className="grid size-11 place-items-center rounded-2xl bg-ember font-display text-xl font-bold text-white">R</span>
-            <span><b className="block text-lg">Repairs</b><span className="text-sm text-muted">30 days on parts & labour</span></span>
+            <span><b className="block text-lg"><T>Repairs</T></b><span className="text-sm text-muted"><T>30 days on parts & labour</T></span></span>
           </div>
         </div>
         <div className="grid gap-6 md:grid-cols-2">
           <div className="card p-5">
-            <h2 className="text-2xl font-bold text-forest">Covered</h2>
-            <ul className="mt-4 space-y-2 text-sm">{['Manufacturing defects', 'Product not working as described', 'Battery holding less than 70% within the warranty period', 'Faults in a part we replaced during a repair'].map((t) => <li key={t} className="flex gap-2"><Check className="size-4 shrink-0 text-forest" />{t}</li>)}</ul>
+            <h2 className="text-2xl font-bold text-forest"><T>Covered</T></h2>
+            <ul className="mt-4 space-y-2 text-sm">{['Manufacturing defects', 'Product not working as described', 'Battery holding less than 70% within the warranty period', 'Faults in a part we replaced during a repair'].map((t) => <li key={t} className="flex gap-2"><Check className="size-4 shrink-0 text-forest" /><T>{t}</T></li>)}</ul>
           </div>
           <div className="card p-5">
-            <h2 className="text-2xl font-bold text-ember">Not covered</h2>
-            <ul className="mt-4 space-y-2 text-sm">{['Physical damage, cracks or bends', 'Liquid damage', 'Burn marks from wrong chargers or voltage', 'Tampering or repair by someone else', 'Normal wear: scratches, faded colour'].map((t) => <li key={t} className="flex gap-2"><X className="size-4 shrink-0 text-ember" />{t}</li>)}</ul>
+            <h2 className="text-2xl font-bold text-ember"><T>Not covered</T></h2>
+            <ul className="mt-4 space-y-2 text-sm">{['Physical damage, cracks or bends', 'Liquid damage', 'Burn marks from wrong chargers or voltage', 'Tampering or repair by someone else', 'Normal wear: scratches, faded colour'].map((t) => <li key={t} className="flex gap-2"><X className="size-4 shrink-0 text-ember" /><T>{t}</T></li>)}</ul>
           </div>
         </div>
         <div className="card p-5 text-sm leading-relaxed">
-          <h2 className="text-2xl font-bold text-forest">How to claim</h2>
+          <h2 className="text-2xl font-bold text-forest"><T>How to claim</T></h2>
           <ol className="mt-3 list-decimal space-y-1 pl-5">
-            <li>Bring the product, its box (if you have it) and your order code (TF-…) to the shop.</li>
-            <li>We test it in front of you. Most checks take under 30 minutes.</li>
-            <li>If it’s covered, we repair or replace it — usually within 3–7 working days for replacements.</li>
+            <li><T>Bring the product, its box (if you have it) and your order code (TF-…) to the shop.</T></li>
+            <li><T>We test it in front of you. Most checks take under 30 minutes.</T></li>
+            <li><T>If it’s covered, we repair or replace it — usually within 3–7 working days for replacements.</T></li>
           </ol>
-          <p className="mt-3 text-muted">Returns: unused items in original packaging can be returned within 3 days of delivery.</p>
+          <p className="mt-3 text-muted"><T>Returns: unused items in original packaging can be returned within 3 days of delivery.</T></p>
         </div>
       </div>
     </>

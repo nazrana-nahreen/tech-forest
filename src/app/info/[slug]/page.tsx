@@ -1,3 +1,4 @@
+import { T } from '@/components/lang';
 import { Crumbs, PageBanner } from '@/components/crumbs';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -92,8 +93,8 @@ export default async function Info({ params }: PageProps<'/info/[slug]'>) {
     <div className="mx-auto max-w-4xl space-y-3.5 px-4 pb-12 pt-6">
       {p.sections.map((s) => (
         <section key={s.h} className="border-l-4 border-forest bg-paper p-5 shadow-soft">
-          <h2 className="font-sans text-xl font-semibold">{s.h}</h2>
-          <ul className="mt-3 space-y-2 text-bark/85">{s.p.map((t) => <li key={t} className="flex gap-2"><span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-ember" />{t}</li>)}</ul>
+          <h2 className="font-sans text-xl font-semibold"><T>{s.h}</T></h2>
+          <ul className="mt-3 space-y-2 text-bark/85">{s.p.map((t) => <li key={t} className="flex gap-2"><span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-ember" /><T>{t}</T></li>)}</ul>
         </section>
       ))}
     </div>

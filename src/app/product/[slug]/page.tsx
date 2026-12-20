@@ -1,3 +1,4 @@
+import { T } from '@/components/lang';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -34,10 +35,10 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
   const specGroups = p.specGroups.length ? p.specGroups : [{ title: 'Specification', rows: Object.entries(p.specs).map(([k, v]) => ({ k, v })) }];
   const faqs: Faq[] = [
     ...p.faqs,
-    { q: 'ডেলিভারি কত দিনে পাবো?', a: `${del.district}-এর ভেতরে ১–২ দিন, বাইরে ৩–৫ দিন। ডেলিভারি চার্জ ভেতরে ৳${del.inside}, বাইরে ৳${del.outside}; ৳${del.freeOver}-এর বেশি অর্ডারে ফ্রি।` },
-    { q: 'Cash on Delivery আছে?', a: 'হ্যাঁ, সারা বাংলাদেশে ক্যাশ অন ডেলিভারি আছে। চাইলে bKash, Nagad বা কার্ডেও অনলাইনে পেমেন্ট করতে পারবেন।' },
-    { q: 'পণ্য ভাঙা/ড্যামেজ এলে কী হবে?', a: 'পণ্য হাতে পাওয়ার ৭ দিনের মধ্যে আনবক্সিং ভিডিওসহ জানালে আমরা রিপ্লেস করে দেব।' },
-    { q: 'ওয়ারেন্টি কীভাবে পাবো?', a: 'আমাদের দোকানে নিয়ে আসুন, অথবা হোম পিকআপ বুক করুন — আমরা বাসা থেকে নিয়ে ঠিক করে আবার পৌঁছে দেব।' },
+    { q: 'How long does delivery take?', a: `1–2 days inside ${del.district}, 3–5 days outside. Delivery costs ৳${del.inside} inside and ৳${del.outside} outside; orders over ৳${del.freeOver} are free.` },
+    { q: 'Is cash on delivery available?', a: 'Yes, cash on delivery is available all over Bangladesh. You can also pay online with bKash, Nagad or a card.' },
+    { q: 'What if the product arrives broken or damaged?', a: 'Tell us within 7 days of receiving it, with an unboxing video, and we will replace it.' },
+    { q: 'How do I claim the warranty?', a: 'Bring it to our shop, or book a home pickup. We collect it from your home, fix it and bring it back.' },
   ];
   const tabs = [
     { id: 'description', label: 'Description' }, { id: 'specification', label: 'Specification' },
@@ -72,23 +73,23 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
               {features.length > 0 && (
                 <div className="mb-2 grid overflow-hidden bg-paper ring-1 ring-ink/25 md:grid-cols-[200px_1fr]">
                   <div className="grid place-content-center border-b-2 border-ink/50 bg-sand/60 px-4 py-4 text-center md:border-b-0 md:border-r-2">
-                    <span className="font-nav text-sm uppercase text-ink/70">Made for you</span>
-                    <span className="font-nav text-2xl font-bold uppercase leading-tight">Main features</span>
+                    <span className="font-nav text-sm uppercase text-ink/70"><T>Made for you</T></span>
+                    <span className="font-nav text-2xl font-bold uppercase leading-tight"><T>Main features</T></span>
                   </div>
                   <ul className="grid grid-cols-2 gap-x-3 gap-y-4 px-4 py-4 sm:grid-cols-3 lg:flex lg:justify-evenly">
                     {features.map((f) => {
                       const Icon = featureIcon(f);
-                      return <li key={f} className="text-center lg:w-[130px]"><span className="mx-auto grid size-14 place-items-center rounded-full border-2 border-ink/35 text-forest"><Icon className="size-7" strokeWidth={1.6} /></span><span className="mt-2 block text-[12.5px] font-semibold leading-tight text-ink/75">{f}</span></li>;
+                      return <li key={f} className="text-center lg:w-[130px]"><span className="mx-auto grid size-14 place-items-center rounded-full border-2 border-ink/35 text-forest"><Icon className="size-7" strokeWidth={1.6} /></span><span className="mt-2 block text-[12.5px] font-semibold leading-tight text-ink/75"><T>{f}</T></span></li>;
                     })}
                   </ul>
                 </div>
               )}
               <div className="bg-paper p-5 ring-1 ring-ink/25 md:p-6">
-                <h2 className="text-lg font-semibold">About {p.name}</h2>
+                <h2 className="text-lg font-semibold"><T>{`About ${p.name}`}</T></h2>
                 <div className="mt-2 gap-8 space-y-3 text-sm leading-relaxed text-ink/75 md:columns-2">
-                  {p.description.split(/\n\s*\n/).filter((t) => t.trim()).map((t, i) => <p key={i}>{t}</p>)}
-                  <p>Get the original {p.name} at Tech Forest{p.brand ? `, with ${p.brand.warrantyMonths}-month ${p.brand.name} warranty` : ''}. Order online for delivery anywhere in Bangladesh, or visit our shop in {del.district}.</p>
-                  <p className="break-inside-avoid bg-cream p-3"><b className="block text-ink">What is the price of {p.name} in Bangladesh?</b>The latest price of {p.name} at Tech Forest is {p.price > 0 ? taka(p.price) : 'coming soon. Call or WhatsApp us to ask'}. You can buy it from our website or visit our shop.</p>
+                  {p.description.split(/\n\s*\n/).filter((t) => t.trim()).map((t, i) => <p key={i}><T>{t}</T></p>)}
+                  <p><T>{p.brand ? `Get the original ${p.name} at Tech Forest, with ${p.brand.warrantyMonths}-month ${p.brand.name} warranty.` : `Get the original ${p.name} at Tech Forest.`}</T> <T>{`Order online for delivery anywhere in Bangladesh, or visit our shop in ${del.district}.`}</T></p>
+                  <p className="break-inside-avoid bg-cream p-3"><b className="block text-ink"><T>{`What is the price of ${p.name} in Bangladesh?`}</T></b><T>{p.price > 0 ? `The latest price of ${p.name} at Tech Forest is ${taka(p.price)}.` : `The price of ${p.name} is coming soon. Call or WhatsApp us to ask.`}</T> <T>You can buy it from our website or visit our shop.</T></p>
                 </div>
               </div>
             </section>
@@ -96,7 +97,7 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
         </div>
 
         <div className="mx-auto grid max-w-7xl gap-3.5 px-4 pb-10 pt-3.5 lg:grid-cols-[1.2fr_1fr] lg:px-6">
-          <Block id="specification" title="Specification">{specGroups.some((g) => g.rows.length) ? <SpecTable groups={specGroups} /> : <p className="py-4 text-center text-sm text-muted">Full specification coming soon.</p>}</Block>
+          <Block id="specification" title="Specification">{specGroups.some((g) => g.rows.length) ? <SpecTable groups={specGroups} /> : <p className="py-4 text-center text-sm text-muted"><T>Full specification coming soon.</T></p>}</Block>
           <Block title="You may also like">
             <div className="grid grid-cols-2 gap-2">
               {also.map((s) => (
@@ -105,13 +106,13 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
                     {s.images[0] ? <img src={s.images[0]} alt="" loading="lazy" className="size-full object-contain" /> : <ProductArt icon={s.categoryIcon} name={s.name} hex={s.colors[0]?.hex} className="h-full w-auto transition-transform duration-500 group-hover:scale-105" />}
                   </span>
                   <span className="flex flex-1 flex-col justify-between bg-sand/70 px-2 py-2 text-center">
-                    <span className="line-clamp-2 text-[12.5px] font-semibold leading-snug">{s.name}</span>
-                    <b className="mt-1 text-[13px] text-forest">{priceText(s.price)}</b>
+                    <span className="line-clamp-2 text-[12.5px] font-semibold leading-snug"><T>{s.name}</T></span>
+                    <b className="mt-1 text-[13px] text-forest"><T>{priceText(s.price)}</T></b>
                   </span>
                 </Link>
               ))}
             </div>
-            <Link href="/compare" className="mt-3 flex items-center justify-center gap-2 bg-sand/60 py-2 text-sm font-semibold text-forest"><GitCompareArrows className="size-4" /> Open compare</Link>
+            <Link href="/compare" className="mt-3 flex items-center justify-center gap-2 bg-sand/60 py-2 text-sm font-semibold text-forest"><GitCompareArrows className="size-4" /> <T>Open compare</T></Link>
           </Block>
           <Block id="questions" title={`Questions (${questions.length})`}>
             <Questions productId={p.id} items={questions.map((q) => ({ ...q, createdAt: q.createdAt.toISOString() }))} signedIn={!!user} slug={p.slug} />
@@ -121,22 +122,22 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
               mine={mine ? { rating: mine.rating, title: mine.title ?? '', body: mine.body } : null}
               reviews={reviews.map((r) => ({ id: r.id, rating: r.rating, title: r.title, body: r.body, mediaType: r.mediaType, mediaUrl: r.mediaUrl, verified: r.verified, author: r.author, createdAt: r.createdAt.toISOString(), mine: r.userId === user?.id }))} />
           </Block>
-          <div className="lg:col-span-2"><Block id="faq" title="FAQ — যা জানতে চাও"><FaqList items={faqs} /></Block></div>
+          <div className="lg:col-span-2"><Block id="faq" title="FAQ — good to know"><FaqList items={faqs} /></Block></div>
         </div>
       </div>
 
       {/* why buy */}
       <section className="mx-auto max-w-7xl px-4 pb-10 lg:px-6">
-        <h2 className="bangla text-center text-2xl font-semibold">কেন Tech Forest থেকে কিনবেন?</h2>
+        <h2 className="text-center text-2xl font-semibold"><T>Why buy from Tech Forest?</T></h2>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[[ShieldCheck, 'সুরক্ষিত ও আসল', 'ব্র্যান্ড ওয়ারেন্টিসহ আসল পণ্য'], [Zap, 'আপনার স্টাইলে', 'ট্রেন্ডি গ্যাজেট, নতুন কালেকশন'], [Truck, 'দ্রুত ডেলিভারি', 'সারা দেশে নির্ভরযোগ্য হোম ডেলিভারি'], [Tag, 'ন্যায্য দাম', 'মানসম্মত পণ্যে স্বচ্ছ মূল্য']].map(([I, t, s], i) => {
+          {[[ShieldCheck, 'Safe and genuine', 'Original products with brand warranty'], [Zap, 'Your style', 'Trendy gadgets, new collection'], [Truck, 'Fast delivery', 'Reliable home delivery across the country'], [Tag, 'Fair price', 'Clear prices on quality products']].map(([I, t, s], i) => {
             const Icon = I as typeof Tag;
             return (
               <Reveal key={t as string} delay={i * 0.06}>
                 <div className="bangla h-full rounded-2xl bg-paper p-5 text-center shadow-soft ring-1 ring-bark/5">
                   <Icon className="mx-auto size-7 text-forest" />
-                  <p className="mt-2 text-lg font-semibold">{t as string}</p>
-                  <p className="text-sm text-muted">{s as string}</p>
+                  <p className="mt-2 text-lg font-semibold"><T>{t as string}</T></p>
+                  <p className="text-sm text-muted"><T>{s as string}</T></p>
                 </div>
               </Reveal>
             );
@@ -146,7 +147,7 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
 
       {together.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pb-6 lg:px-6">
-          <Reveal className="text-center"><h2 className="text-2xl font-semibold md:text-3xl">People also bought</h2><p className="mt-1 text-sm text-muted">Products that go well with this one.</p></Reveal>
+          <Reveal className="text-center"><h2 className="text-2xl font-semibold md:text-3xl"><T>People also bought</T></h2><p className="mt-1 text-sm text-muted"><T>Products that go well with this one.</T></p></Reveal>
           <div className="mt-8"><ProductGrid items={together} wished={wished} /></div>
         </section>
       )}
@@ -158,7 +159,7 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
 function Block({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} className="h-full min-w-0 scroll-mt-36 bg-paper p-4 shadow-soft md:p-5">
-      <h2 className="mb-3 bg-sand py-1.5 text-center font-nav text-lg font-semibold uppercase tracking-wide text-ink/80">{title}</h2>
+      <h2 className="mb-3 bg-sand py-1.5 text-center font-nav text-lg font-semibold uppercase tracking-wide text-ink/80"><T>{title}</T></h2>
       {children}
     </section>
   );

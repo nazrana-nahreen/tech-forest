@@ -1,4 +1,5 @@
 'use client';
+import { T, useT } from '@/components/lang';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
@@ -11,6 +12,7 @@ import { ProductArt } from './product-art';
 import { cn, discount, priceText, taka } from '@/lib/utils';
 
 export function ProductCard({ p, wished = false, index = 0 }: { p: Card; wished?: boolean; index?: number }) {
+  const tr = useT();
   const { add, toast, compare, toggleCompare } = useCart();
   const router = useRouter();
   const [fav, setFav] = useState(wished);
@@ -38,16 +40,16 @@ export function ProductCard({ p, wished = false, index = 0 }: { p: Card; wished?
     >
       <div className="absolute left-2 top-2 z-10 flex flex-col items-start gap-1">
         {off > 0 && <span className="chip bg-red-600 text-white">−{off}%</span>}
-        {p.preorder && <span className="chip bg-forest text-cream">Pre-order</span>}
-        {p.isNew && !off && !p.preorder && <span className="chip bg-amber text-bark">New</span>}
-        {sold && <span className="chip bg-bark text-cream">Sold out</span>}
-        {!sold && !pre && p.stock <= 5 && <span className="chip bg-amber/90 text-bark">Only {p.stock} left</span>}
+        {p.preorder && <span className="chip bg-forest text-cream"><T>Pre-order</T></span>}
+        {p.isNew && !off && !p.preorder && <span className="chip bg-amber text-bark"><T>New</T></span>}
+        {sold && <span className="chip bg-bark text-cream"><T>Sold out</T></span>}
+        {!sold && !pre && p.stock <= 5 && <span className="chip bg-amber/90 text-bark"><T>Only</T> {p.stock} <T>left</T></span>}
       </div>
-      <button onClick={() => toggleCompare(p.id, p.name)} aria-pressed={comparing} aria-label={comparing ? 'Remove from compare' : 'Add to compare'}
+      <button onClick={() => toggleCompare(p.id, p.name)} aria-pressed={comparing} aria-label={tr(comparing ? 'Remove from compare' : 'Add to compare')}
         className={cn('absolute right-2 top-11 z-10 grid size-8 place-items-center rounded-full shadow-sm ring-1 ring-bark/10 transition hover:scale-110', comparing ? 'bg-forest text-cream' : 'bg-paper/90 text-bark opacity-0 group-hover:opacity-100 max-md:opacity-100')}>
         <GitCompareArrows className="size-4" />
       </button>
-      <button onClick={heart} disabled={pending} aria-label={fav ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={fav}
+      <button onClick={heart} disabled={pending} aria-label={tr(fav ? 'Remove from wishlist' : 'Add to wishlist')} aria-pressed={fav}
         className="absolute right-2 top-2 z-10 grid size-8 place-items-center rounded-full bg-paper/90 shadow-sm ring-1 ring-bark/10 transition hover:scale-110">
         <Heart className={cn('size-4', fav ? 'fill-ember text-ember' : 'text-bark')} />
       </button>
@@ -66,8 +68,8 @@ export function ProductCard({ p, wished = false, index = 0 }: { p: Card; wished?
       </Link>
 
       <div className="flex flex-1 flex-col bg-sand/55 p-3 text-center">
-        <p className="truncate text-[11px] text-muted">{[p.brand, p.categoryName].filter(Boolean).join(" · ")}</p>
-        <Link href={`/product/${p.slug}`} className="mt-0.5 line-clamp-2 min-h-[2.75em] text-sm font-semibold leading-snug hover:text-forest">{p.name}</Link>
+        <p className="truncate text-[11px] text-muted"><T>{[p.brand, p.categoryName].filter(Boolean).join(" · ")}</T></p>
+        <Link href={`/product/${p.slug}`} className="mt-0.5 line-clamp-2 min-h-[2.75em] text-sm font-semibold leading-snug hover:text-forest"><T>{p.name}</T></Link>
         {p.reviewCount > 0 && (
           <p className="mt-1 flex items-center justify-center gap-1 text-xs text-muted">
             <Star className="size-3.5 fill-amber text-amber" /> {p.rating.toFixed(1)} <span>({p.reviewCount})</span>
@@ -85,15 +87,15 @@ export function ProductCard({ p, wished = false, index = 0 }: { p: Card; wished?
         )}
         <div className="mt-auto pt-2.5">
           <p className="flex flex-wrap items-baseline justify-center gap-x-2">
-            <span className={cn('font-bold text-forest', ask ? 'text-sm' : 'text-base')}>{priceText(p.price)}</span>
+            <span className={cn('font-bold text-forest', ask ? 'text-sm' : 'text-base')}><T>{priceText(p.price)}</T></span>
             {off > 0 && <s className="text-xs text-muted">{taka(p.comparePrice)}</s>}
           </p>
           {ask || needsChoice ? (
-            <Link href={`/product/${p.slug}`} className={buy}>{ask ? 'Ask for price' : 'Choose options'}</Link>
+            <Link href={`/product/${p.slug}`} className={buy}><T>{ask ? 'Ask for price' : 'Choose options'}</T></Link>
           ) : (
-            <button disabled={sold} aria-label={`${pre ? 'Pre-order' : 'Add to cart'}: ${p.name}`} className={buy}
+            <button disabled={sold} aria-label={tr(`${pre ? 'Pre-order' : 'Add to cart'}: ${p.name}`)} className={buy}
               onClick={() => add({ id: p.id, slug: p.slug, name: p.name, price: p.price + (p.colors[0]?.delta ?? 0), stock: p.stock, preorder: pre, picks: p.colors[0] ? { Color: p.colors[0].name } : {}, image: p.colors[0]?.image || p.images[0] || null, icon: p.categoryIcon })}>
-              {sold ? 'Sold out' : <><ShoppingBag className="size-3.5" /> {pre ? 'Pre-order' : 'Add to cart'}</>}
+              {sold ? <T>{'Sold out'}</T> : <><ShoppingBag className="size-3.5" /> <T>{pre ? 'Pre-order' : 'Add to cart'}</T></>}
             </button>
           )}
         </div>

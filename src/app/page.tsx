@@ -1,3 +1,4 @@
+import { T } from '@/components/lang';
 import Link from 'next/link';
 import { BadgeCheck, MapPin, ShieldCheck, Truck, Wrench } from 'lucide-react';
 import { bestSellers, categoryCounts, getCategories, getServices, listProducts } from '@/lib/queries';
@@ -42,7 +43,7 @@ export default async function Home() {
 
       {/* ---------------- CATEGORIES ---------------- */}
       <section className="mx-auto max-w-7xl px-4 pb-12 pt-4 lg:px-6">
-        <h2 className="sr-only">Shop by category</h2>
+        <h2 className="sr-only"><T>Shop by category</T></h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <div className="contents lg:col-span-4 lg:grid lg:grid-cols-[1.15fr_3fr_1.15fr] lg:gap-3">
             {[ordered.slice(0, 1), [...ordered.slice(1, 4), ...ordered.slice(5, 8)], ordered.slice(4, 5)].map((group, g) => (
@@ -71,8 +72,8 @@ export default async function Home() {
         <section className="bg-paper">
           <div className="mx-auto max-w-7xl px-4 py-11 lg:px-6">
             <div className="mb-6 flex items-end justify-between gap-4">
-              <h2 className="text-2xl font-semibold md:text-3xl">New arrivals</h2>
-              <Link href="/accessories" className="text-sm font-semibold text-forest hover:text-ember">See all products &gt;</Link>
+              <h2 className="text-2xl font-semibold md:text-3xl"><T>New arrivals</T></h2>
+              <Link href="/accessories" className="text-sm font-semibold text-forest hover:text-ember"><T>See all products &gt;</T></Link>
             </div>
             <ProductGrid items={fresh} wished={wished} />
           </div>
@@ -82,8 +83,8 @@ export default async function Home() {
       {/* ---------------- HOME PICKUP ---------------- */}
       <section className="mx-auto max-w-7xl px-4 py-12 lg:px-6">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <h2 className="text-2xl font-semibold md:text-3xl">Can’t come to the shop? Our van comes to you.</h2>
-          <p className="mt-2 text-sm text-ink/70">We collect your faulty device from home, repair it at our workshop and bring it back, with tracking at every step. Pickup from {taka(del.pickupFee)}, free for warranty repairs.</p>
+          <h2 className="text-2xl font-semibold md:text-3xl"><T>Can’t come to the shop? Our van comes to you.</T></h2>
+          <p className="mt-2 text-sm text-ink/70"><T>We collect your faulty device from home, repair it at our workshop and bring it back, with tracking at every step. Pickup from</T> {taka(del.pickupFee)}<T>, free for warranty repairs.</T></p>
         </Reveal>
         <div className="mx-auto mt-6 max-w-5xl">
           <PickupJourney steps={[
@@ -98,17 +99,17 @@ export default async function Home() {
             <Link key={d.id} href={`/servicing?device=${d.id}`} className="group flex gap-4 rounded-2xl bg-paper p-4 ring-1 ring-forest/10 transition hover:shadow-lift">
               <LineIcon name={d.id === 'mobile' ? 'phone' : d.id} className="size-11 shrink-0 text-forest transition group-hover:text-ember" />
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{d.name} servicing</span>
+                <span className="block font-semibold"><T>{`${d.name} servicing`}</T></span>
                 <span className="mt-1.5 block space-y-1 text-[13px] text-ink/70">
-                  {services.filter((s) => s.device === d.id).slice(0, 3).map((s) => <span key={s.id} className="flex justify-between gap-2"><span>{s.name}</span><span className="font-semibold text-forest">{taka(s.priceFrom)}+</span></span>)}
+                  {services.filter((s) => s.device === d.id).slice(0, 3).map((s) => <span key={s.id} className="flex justify-between gap-2"><span><T>{s.name}</T></span><span className="font-semibold text-forest">{taka(s.priceFrom)}+</span></span>)}
                 </span>
               </span>
             </Link>
           ))}
         </div>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href="/servicing?pickup=1#book" className="btn btn-ember"><Truck className="size-4" /> Book home pickup</Link>
-          <Link href="/servicing#book" className="btn btn-outline text-forest"><Wrench className="size-4" /> Walk-in repair</Link>
+          <Link href="/servicing?pickup=1#book" className="btn btn-ember"><Truck className="size-4" /> <T>Book home pickup</T></Link>
+          <Link href="/servicing#book" className="btn btn-outline text-forest"><Wrench className="size-4" /> <T>Walk-in repair</T></Link>
         </div>
       </section>
 
@@ -124,10 +125,10 @@ export default async function Home() {
               [Truck, `Delivery ${taka(del.inside)} in ${del.district}`, `${taka(del.outside)} elsewhere, cash on delivery`],
               [BadgeCheck, 'Student friendly', 'Offers on project building'],
             ] as const).map(([Icon, t, s]) => (
-              <div key={t}><Icon className="mx-auto size-8 text-ink/55" strokeWidth={1.6} /><p className="mt-2 text-[15px] font-semibold text-ink/80">{t}</p><p className="text-xs text-muted">{s}</p></div>
+              <div key={t}><Icon className="mx-auto size-8 text-ink/55" strokeWidth={1.6} /><p className="mt-2 text-[15px] font-semibold text-ink/80"><T>{t}</T></p><p className="text-xs text-muted"><T>{s}</T></p></div>
             ))}
           </div>
-          <Link href="/stores" className="mt-9 inline-flex h-11 items-center gap-2 border-2 border-ink/70 px-6 font-nav text-lg font-semibold uppercase text-ink/80 transition hover:border-forest hover:bg-forest hover:text-cream"><MapPin className="size-5" /> Find our store</Link>
+          <Link href="/stores" className="mt-9 inline-flex h-11 items-center gap-2 border-2 border-ink/70 px-6 font-nav text-lg font-semibold uppercase text-ink/80 transition hover:border-forest hover:bg-forest hover:text-cream"><MapPin className="size-5" /> <T>Find our store</T></Link>
         </div>
       </section>
     </HomeMotion>
@@ -139,8 +140,8 @@ function CategoryTile({ c, n, big = false, delay = 0 }: { c: { slug: string; nam
     <Reveal delay={delay} className="h-full">
       <Link href={`/accessories?category=${c.slug}`} className={cn('group flex h-full min-h-[104px] items-center justify-between gap-1 overflow-hidden rounded-lg bg-sand/80 pl-3 transition hover:bg-sand hover:shadow-lift lg:min-h-[132px]', big && 'lg:flex-col lg:pl-0 lg:pt-4')}>
         <span className={cn('min-w-0', big && 'lg:text-center')}>
-          <span className={cn('block text-[13.5px] font-semibold leading-tight lg:text-[15px]', big && 'lg:text-xl')}>{c.name}</span>
-          <span className="mt-0.5 block text-xs text-muted">{n} {n === 1 ? 'product' : 'products'}</span>
+          <span className={cn('block text-[13.5px] font-semibold leading-tight lg:text-[15px]', big && 'lg:text-xl')}><T>{c.name}</T></span>
+          <span className="mt-0.5 block text-xs text-muted">{n} <T>{n === 1 ? 'product' : 'products'}</T></span>
         </span>
         <ProductArt icon={c.icon} hex={CATEGORY_HEX[c.slug]} className={cn('w-[46%] max-w-[112px] shrink-0 transition-transform duration-500 group-hover:scale-105', big && 'lg:w-[88%] lg:max-w-none')} />
       </Link>

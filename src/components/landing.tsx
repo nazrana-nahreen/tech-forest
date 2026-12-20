@@ -1,4 +1,5 @@
 'use client';
+import { T, useT } from '@/components/lang';
 /* Animated building blocks for the landing page. Inner pages use the lighter <Reveal>. */
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -40,12 +41,14 @@ const HEADLINES = [
   { lines: ['Find reliable', 'multi-device repair', 'in'], mark: 'one place', size: 'text-[.82em]' },
 ];
 function HeroHeadline() {
+  const tr = useT();
+  const lines = HEADLINES.map((x) => ({ ...x, lines: x.lines.map(tr).filter((l) => l.trim()), mark: tr(x.mark) }));
   const [at, setAt] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setAt((n) => (n + 1) % HEADLINES.length), 5000);
     return () => clearInterval(id);
   }, []);
-  const h = HEADLINES[at];
+  const h = lines[at];
   const words = h.lines.map((l) => l.split(' '));
   const before = (line: number) => words.slice(0, line).reduce((n, w) => n + w.length, 0);
   const word = (n: number) => ({
@@ -56,9 +59,9 @@ function HeroHeadline() {
   const last = before(words.length);
   return (
     <h1 className="grid text-[34px] font-semibold leading-[1.12] text-ink/85 sm:text-[42px] lg:text-[46px]">
-      <span className="sr-only">{HEADLINES.map((x) => `${x.lines.join(' ')} ${x.mark}.`).join(' ')}</span>
+      <span className="sr-only">{lines.map((x) => `${x.lines.join(' ')} ${x.mark}.`).join(' ')}</span>
       {/* invisible copies of both keep the space fixed, so nothing below jumps when they swap */}
-      {HEADLINES.map((x) => (
+      {lines.map((x) => (
         <span key={x.mark} className="invisible col-start-1 row-start-1" aria-hidden="true">
           <span className={cn('block', x.size)}>{x.lines.map((l, i) => <span key={l}>{l}{i < x.lines.length - 1 ? <br /> : ' '}</span>)}{x.mark}</span>
         </span>
@@ -91,8 +94,9 @@ const TREES = treeRow(19, 22, 560, 90, 190);
 /** Types a line, waits, wipes it and goes on to the next. */
 const TYPED = ['Chargers, cables and power banks', 'Headphones, earbuds and speakers', 'Mobile, laptop and desktop repair', 'Drones, robots and science projects'];
 function Typed() {
+  const tr = useT();
   const [s, setS] = useState({ line: 0, n: 0, back: false });
-  const full = TYPED[s.line];
+  const full = tr(TYPED[s.line]);
   useEffect(() => {
     const done = !s.back && s.n === full.length;
     const id = setTimeout(() => setS((x) => {
@@ -104,7 +108,7 @@ function Typed() {
   }, [s, full]);
   return (
     <p className="mt-4 flex h-9 w-full max-w-[440px] items-center bg-forest px-3 text-[14px] font-medium text-cream sm:text-base">
-      <span className="sr-only">{TYPED.join('. ')}</span>
+      <span className="sr-only">{TYPED.map(tr).join('. ')}</span>
       <span aria-hidden="true">{full.slice(0, s.n)}<span className="ml-0.5 inline-block h-4 w-[7px] translate-y-0.5 animate-pulse bg-amber" /></span>
     </p>
   );
@@ -122,11 +126,11 @@ export function ForestHero() {
           <HeroHeadline />
           <Typed />
           <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/70">
-            Mobile accessories and trendy gadgets, honest repairs for mobile, laptop and desktop with home pickup, and a workshop where students build drones, robots and science projects.
+            <T>Mobile accessories and trendy gadgets, honest repairs for mobile, laptop and desktop with home pickup, and a workshop where students build drones, robots and science projects.</T>
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/accessories" className="btn btn-ember shine">Shop accessories <ArrowRight className="size-4" /></Link>
-            <Link href="/servicing" className="btn btn-outline text-forest"><Wrench className="size-4" /> Book a repair</Link>
+            <Link href="/accessories" className="btn btn-ember shine"><T>Shop accessories</T> <ArrowRight className="size-4" /></Link>
+            <Link href="/servicing" className="btn btn-outline text-forest"><Wrench className="size-4" /> <T>Book a repair</T></Link>
           </div>
         </div>
         <HeroScene />
@@ -180,9 +184,9 @@ export function PickupJourney({ steps }: { steps: { title: string; text: string;
             <span className={cn('grid size-12 place-items-center rounded-2xl transition-colors duration-500', i < lit ? 'bg-ember text-white' : 'bg-sand text-forest')}>
               <LineIcon name={s.icon} className="size-7" />
             </span>
-            <p className="mt-3 text-xs font-semibold uppercase tracking-[.18em] text-muted">Step {i + 1}</p>
-            <p className="font-display text-lg font-bold text-forest">{s.title}</p>
-            <p className="mt-1 text-sm text-bark/75">{s.text}</p>
+            <p className="mt-3 text-xs font-semibold uppercase tracking-[.18em] text-muted"><T>Step</T> {i + 1}</p>
+            <p className="font-display text-lg font-bold text-forest"><T>{s.title}</T></p>
+            <p className="mt-1 text-sm text-bark/75"><T>{s.text}</T></p>
           </li>
         ))}
       </ol>
@@ -194,6 +198,7 @@ export function PickupJourney({ steps }: { steps: { title: string; text: string;
    COUNTDOWN (flip digits)
    ============================================================ */
 export function Countdown({ to, light }: { to: string; light?: boolean }) {
+  const tr = useT();
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -204,10 +209,10 @@ export function Countdown({ to, light }: { to: string; light?: boolean }) {
   const left = Math.max(0, new Date(to).getTime() - (now ?? new Date(to).getTime()));
   const parts: [number, string][] = [
     [Math.floor(left / 86_400_000), 'Days'], [Math.floor(left / 3_600_000) % 24, 'Hrs'],
-    [Math.floor(left / 60_000) % 60, 'Min'], [Math.floor(left / 1000) % 60, 'Sec'],
+    [Math.floor(left / 60_000) % 60, 'Mins'], [Math.floor(left / 1000) % 60, 'Secs'],
   ];
   return (
-    <div className="flex items-end gap-2" role="timer" aria-label="Time left in the offer">
+    <div className="flex items-end gap-2" role="timer" aria-label={tr("Time left in the offer")}>
       {parts.map(([v, l]) => (
         <div key={l} className="text-center">
           <div className="flex gap-0.5">
@@ -219,7 +224,7 @@ export function Countdown({ to, light }: { to: string; light?: boolean }) {
               </span>
             ))}
           </div>
-          <span className={cn('mt-1 block text-[10px] font-semibold uppercase', light ? 'text-cream/70' : 'text-muted')}>{l}</span>
+          <span className={cn('mt-1 block text-[10px] font-semibold uppercase', light ? 'text-cream/70' : 'text-muted')}><T>{l}</T></span>
         </div>
       ))}
     </div>

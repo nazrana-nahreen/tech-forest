@@ -1,3 +1,4 @@
+import { T } from '@/components/lang';
 import type { Metadata } from 'next';
 import { desc, eq } from 'drizzle-orm';
 import { db, schema } from '@/lib/db';
@@ -17,8 +18,8 @@ export default async function Checkout({ searchParams }: PageProps<'/checkout'>)
     <>
       <section className="logs">
         <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6">
-          <p className="eyebrow !text-amber">Checkout</p>
-          <h1 className="mt-2 text-4xl font-bold md:text-5xl">Almost yours.</h1>
+          <p className="eyebrow !text-amber"><T>Checkout</T></p>
+          <h1 className="mt-2 text-4xl font-bold md:text-5xl"><T>Almost yours.</T></h1>
         </div>
       </section>
       <CheckoutForm

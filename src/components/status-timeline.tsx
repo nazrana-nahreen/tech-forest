@@ -1,3 +1,4 @@
+import { T } from '@/components/lang';
 import { Check, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -11,7 +12,7 @@ export function StatusTimeline({ flow, status, cancelledLabel = 'Cancelled' }: {
     return (
       <div className="flex items-center gap-3 rounded-2xl bg-bark/5 p-4 text-bark">
         <span className="grid size-9 place-items-center rounded-full bg-bark text-cream"><X className="size-4" /></span>
-        <b>{status === 'cancelled' || status === 'declined' ? cancelledLabel : label(status)}</b>
+        <b><T>{status === 'cancelled' || status === 'declined' ? cancelledLabel : label(status)}</T></b>
       </div>
     );
   }
@@ -24,7 +25,7 @@ export function StatusTimeline({ flow, status, cancelledLabel = 'Cancelled' }: {
             i < at ? 'bg-forest text-cream' : i === at ? 'bg-ember text-white' : 'bg-sand text-muted')}>
             {i < at ? <Check className="size-4" /> : i + 1}
           </span>
-          <span className={cn('text-[13px] font-medium', i === at ? 'text-ember' : i < at ? 'text-forest' : 'text-muted')}>{label(s)}</span>
+          <span className={cn('text-[13px] font-medium', i === at ? 'text-ember' : i < at ? 'text-forest' : 'text-muted')}><T>{label(s)}</T></span>
         </li>
       ))}
     </ol>
