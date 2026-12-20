@@ -1,0 +1,202 @@
+[
+  {
+    "slug": "hoco-e103-anti-lost-device",
+    "name": "Hoco E103 Anti-Lost Device",
+    "price": 0,
+    "stock": 10,
+    "lowStockAt": 5,
+    "description": "",
+    "specs": {},
+    "images": [
+      "/uploads/tf-hoco-e103-a.webp",
+      "/uploads/tf-hoco-e103-b.webp"
+    ],
+    "colors": [],
+    "videos": [],
+    "tags": [
+      "tracker",
+      "anti-lost",
+      "find my"
+    ],
+    "featured": false,
+    "isNew": true,
+    "active": true,
+    "keyFeatures": [
+      "Works with Android Find Hub",
+      "Works with Apple Find My",
+      "Compact & portable",
+      "Replaceable battery"
+    ],
+    "specGroups": [],
+    "options": [],
+    "faqs": [],
+    "preorder": false,
+    "cat": "gadgets",
+    "brand": "hoco"
+  },
+  {
+    "slug": "60w-multifunction-data-cable-set",
+    "name": "60W Multifunction Data Cable Set",
+    "price": 0,
+    "stock": 10,
+    "lowStockAt": 5,
+    "description": "",
+    "specs": {},
+    "images": [
+      "/uploads/tf-cable-set-60w-a.webp"
+    ],
+    "colors": [
+      {
+        "hex": "#1c1c1c",
+        "name": "Black"
+      },
+      {
+        "hex": "#f4f4f1",
+        "name": "White"
+      }
+    ],
+    "videos": [],
+    "tags": [
+      "cable",
+      "travel kit",
+      "type-c",
+      "lightning"
+    ],
+    "featured": false,
+    "isNew": true,
+    "active": true,
+    "keyFeatures": [
+      "60W fast charging",
+      "5-in-1 connectors: USB-C, Lightning, Micro-USB",
+      "Built-in phone stand",
+      "Includes SIM ejector pin"
+    ],
+    "specGroups": [],
+    "options": [],
+    "faqs": [],
+    "preorder": false,
+    "cat": "cables"
+  },
+  {
+    "slug": "p9-wireless-headphone",
+    "name": "P9 Wireless Headphone",
+    "price": 0,
+    "stock": 10,
+    "lowStockAt": 5,
+    "description": "",
+    "specs": {},
+    "images": [
+      "/uploads/tf-p9-headphone-a.webp"
+    ],
+    "colors": [
+      {
+        "hex": "#2b2b2b",
+        "name": "Black"
+      },
+      {
+        "hex": "#d9654f",
+        "name": "Red"
+      },
+      {
+        "hex": "#3f7fa6",
+        "name": "Blue"
+      },
+      {
+        "hex": "#a9bf9a",
+        "name": "Green"
+      },
+      {
+        "hex": "#e8e8e8",
+        "name": "White"
+      }
+    ],
+    "videos": [],
+    "tags": [
+      "headphone",
+      "bluetooth",
+      "wireless"
+    ],
+    "featured": false,
+    "isNew": true,
+    "active": true,
+    "keyFeatures": [],
+    "specGroups": [],
+    "options": [],
+    "faqs": [],
+    "preorder": false,
+    "cat": "headphones"
+  },
+  {
+    "slug": "lamp-bluetooth-speaker",
+    "name": "Lamp Bluetooth Speaker",
+    "price": 0,
+    "stock": 10,
+    "lowStockAt": 5,
+    "description": "",
+    "specs": {},
+    "images": [
+      "/uploads/tf-lamp-speaker-a.webp",
+      "/uploads/tf-lamp-speaker-b.webp"
+    ],
+    "colors": [],
+    "videos": [],
+    "tags": [
+      "speaker",
+      "bluetooth",
+      "lamp",
+      "night light"
+    ],
+    "featured": false,
+    "isNew": true,
+    "active": true,
+    "keyFeatures": [],
+    "specGroups": [],
+    "options": [],
+    "faqs": [],
+    "preorder": false,
+    "cat": "speakers"
+  },
+  {
+    "slug": "desktop-heating-fan",
+    "name": "Desktop Heating Fan",
+    "price": 0,
+    "stock": 10,
+    "lowStockAt": 5,
+    "description": "",
+    "specs": {},
+    "images": [
+      "/uploads/tf-heating-fan-a.webp",
+      "/uploads/tf-heating-fan-b.webp",
+      "/uploads/tf-heating-fan-c.webp"
+    ],
+    "colors": [
+      {
+        "hex": "#f2a7b8",
+        "name": "Pink"
+      },
+      {
+        "hex": "#f4f4f1",
+        "name": "White"
+      }
+    ],
+    "videos": [],
+    "tags": [
+      "heater",
+      "winter",
+      "fan"
+    ],
+    "featured": false,
+    "isNew": true,
+    "active": true,
+    "keyFeatures": [
+      "Higher power",
+      "Instant heating upon opening",
+      "Quiet — good for bedside and desk"
+    ],
+    "specGroups": [],
+    "options": [],
+    "faqs": [],
+    "preorder": false,
+    "cat": "gadgets"
+  }
+]

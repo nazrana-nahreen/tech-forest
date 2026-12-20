@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797609776698,
+      "tag": "0000_lyrical_sunfire",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797665473810,
+      "tag": "0001_drop_3d",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797665497474,
+      "tag": "0002_v3_features",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+/* ============================================================
+   TECH FOREST — wood & forest theme
+   cream-white · dark green · orange · bark brown
+   ============================================================ */
+@theme {
+  --color-cream: #f7f2e8;
+  --color-paper: #fcfaf5;
+  --color-sand: #ece2cf;
+  --color-wood: #c8955f;
+  --color-wood-light: #e6cfaa;
+  --color-bark: #4a2e1c;
+  --color-bark-deep: #2b1a10;
+  --color-forest: #1f4d2b;
+  --color-forest-deep: #12301b;
+  --color-moss: #3f6b3a;
+  --color-leaf: #6f9a52;
+  --color-ember: #e8692a;
+  --color-ember-dark: #c9531a;
+  --color-amber: #f2a13a;
+  --color-ink: #1d1a16;
+  --color-muted: #7b7064;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-poppins), var(--font-bangla), system-ui, sans-serif;
+
+  /* calm type scale: the root is 15px, small text never drops below 12px */
+  --text-xs: 12px;
+  --text-sm: 13.5px;
+  --text-2xl: 1.35rem;
+  --text-3xl: 1.6rem;
+  --text-4xl: 1.95rem;
+  --text-5xl: 2.4rem;
+  --text-6xl: 3.1rem;
+
+  --radius-card: .95rem;
+  --shadow-soft: 0 1px 2px rgb(43 26 16 / .05), 0 8px 20px -16px rgb(43 26 16 / .25);
+  --shadow-lift: 0 2px 6px rgb(43 26 16 / .06), 0 16px 32px -20px rgb(43 26 16 / .38);
+
+  --animate-spin-slow: spin 40s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-marquee: marquee 38s linear infinite;
+  @keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-12px) } }
+  @keyframes marquee { to { transform: translateX(-50%) } }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; font-size: 15px; }
+  body {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--color-ember); color: white; }
+  :focus-visible { outline: 2px solid var(--color-ember); outline-offset: 3px; border-radius: 6px; }
+  h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+  input, select, textarea { font: inherit; }
+}
+
+@layer components {
+  /* subtle wood-grain paper used on cream sections */
+  .grain { position: relative; isolation: isolate; }
+  .grain::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: url('/images/grain.webp') center / 900px auto repeat; opacity: .13; mix-blend-mode: multiply;
+  }
+  /* log-end texture with a dark overlay, for bold bands */
+  .logs { position: relative; isolation: isolate; color: var(--color-cream); }
+  .logs::before {
+    content: ''; position: absolute; inset: 0; z-index: -2;
+    background: url('/images/logs.webp') center / cover;
+  }
+  .logs::after {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(135deg, rgb(18 48 27 / .93), rgb(43 26 16 / .86));
+  }
+  /* concentric tree-ring motif */
+  .rings {
+    background: repeating-radial-gradient(circle at center, transparent 0 14px, rgb(200 149 95 / .22) 14px 15.5px);
+    border-radius: 9999px;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    height: 2.75rem; padding: 0 1.25rem; border-radius: 9999px; font-weight: 600; font-size: 13.5px;
+    transition: transform .25s, background-color .25s, color .25s, box-shadow .25s; white-space: nowrap;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .55; pointer-events: none; }
+  .btn-ember { background: var(--color-ember); color: white; box-shadow: 0 6px 14px -10px rgb(232 105 42 / .7); }
+  .btn-ember:hover { background: var(--color-ember-dark); }
+  .btn-forest { background: var(--color-forest); color: var(--color-cream); }
+  .btn-forest:hover { background: var(--color-forest-deep); }
+  .btn-outline { border: 1.5px solid currentColor; }
+  .btn-outline:hover { background: var(--color-forest); color: var(--color-cream); border-color: var(--color-forest); }
+  .btn-sm { height: 2.25rem; padding: 0 1rem; font-size: 12.5px; }
+
+  .card { background: var(--color-paper); border: 1px solid rgb(74 46 28 / .1); border-radius: var(--radius-card); box-shadow: var(--shadow-soft); }
+
+  .field {
+    width: 100%; min-height: 2.75rem; padding: .6rem .9rem; border-radius: .7rem;
+    border: 1px solid rgb(74 46 28 / .18); background: white; color: var(--color-ink);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field:focus { outline: none; border-color: var(--color-forest); box-shadow: 0 0 0 4px rgb(31 77 43 / .12); }
+  textarea.field { min-height: 7rem; resize: vertical; }
+  /* phones zoom in on inputs smaller than 16px */
+  @media (max-width: 640px) { .field { font-size: 16px !important; } }
+  .label { display: grid; gap: .4rem; font-size: 12.5px; font-weight: 500; color: var(--color-muted); }
+
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--color-ember); }
+  .chip { display: inline-flex; align-items: center; gap: .35rem; height: 1.5rem; padding: 0 .6rem; border-radius: 9999px; font-size: 11px; font-weight: 600; }
+}
+
+/* Bangla text blocks */
+.bangla { font-family: var(--font-bangla), var(--font-poppins), sans-serif; }
+
+/* shimmer sweep on primary buttons */
+.shine { position: relative; overflow: hidden; }
+.shine::after {
+  content: ''; position: absolute; inset: 0; transform: translateX(-120%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .45), transparent);
+  animation: shine 3.6s ease-in-out infinite;
+}
+@keyframes shine { 0%, 55% { transform: translateX(-120%) skewX(-20deg) } 100% { transform: translateX(220%) skewX(-20deg) } }
+
+/* line-art that draws itself when it scrolls into view */
+.draw svg * { stroke-dasharray: 400; stroke-dashoffset: 400; transition: stroke-dashoffset 2.4s cubic-bezier(.22,1,.36,1); }
+.draw-in svg * { stroke-dashoffset: 0; }
+
+/* hide scrollbars on swipe rails */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* reveal-on-scroll helper (motion handles most animation) */
+@media (prefers-reduced-motion: reduce) {
+  /* the home page always animates */
+  body:not(:has(.home-motion)) *, body:not(:has(.home-motion)) *::before, body:not(:has(.home-motion)) *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}

@@ -1,0 +1,287 @@
+'use client';
+import Link from 'next/link';
+import { useEffect, useRef, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { AnimatePresence, motion, useInView } from 'motion/react';
+import {
+  Bookmark, Check, Copy, CreditCard, GitCompareArrows, Minus, Plus, Share2, ShieldCheck, ShoppingBag, Star, Truck, Wrench,
+} from 'lucide-react';
+import { useCart, rememberView, type Picks } from '@/components/cart-provider';
+import { Countdown } from '@/components/landing';
+import { toggleWishlist } from '@/app/actions/wishlist';
+import { cn, discount, pointsFor, priceText, SHOP, taka } from '@/lib/utils';
+import type { OptionGroup, Swatch } from '@/lib/db/schema';
+import { Gallery } from './gallery';
+
+export type DetailProduct = {
+  id: number; slug: string; name: string; price: number; comparePrice: number | null; stock: number; sku: string | null;
+  images: string[]; colors: Swatch[]; options: OptionGroup[]; keyFeatures: string[]; isNew: boolean; preorder: boolean; preorderNote: string | null;
+  brand: string | null; warranty: number | null; categoryName: string | null; icon: string;
+};
+type Delivery = { district: string; inside: number; outside: number; freeOver: number };
+
+const bn = (n: number) => n.toLocaleString('bn-BD');
+
+export function ProductDetail({ p, rating, wished, offer, delivery }: {
+  p: DetailProduct; rating: { avg: number; count: number }; wished: boolean;
+  offer: { title: string; slug: string; endsAt: string } | null; delivery: Delivery;
+}) {
+  const { add, setOpen, toast, compare, toggleCompare } = useCart();
+  const router = useRouter();
+  const [color, setColor] = useState(p.colors[0]?.name ?? null);
+  const [opts, setOpts] = useState<Record<string, string>>(() => Object.fromEntries(p.options.map((o) => [o.name, o.values[0]?.label ?? ''])));
+  const [qty, setQty] = useState(1);
+  const [pay, setPay] = useState<'cash' | 'emi'>('cash');
+  const [fav, setFav] = useState(wished);
+  const [copied, setCopied] = useState(false);
+  const [pending, start] = useTransition();
+  const buyRef = useRef<HTMLDivElement>(null);
+  const buyVisible = useInView(buyRef, { margin: '0px 0px -40px 0px' });
+  const [scrolled, setScrolled] = useState(false);
+
+  // gallery = product photos + any colour photos, without duplicates
+  const gallery = [...new Set([...p.images, ...p.colors.map((c) => c.image).filter(Boolean) as string[]])];
+  const [active, setActive] = useState(0);
+
+  useEffect(() => rememberView(p.id), [p.id]);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 500);
+    addEventListener('scroll', on, { passive: true });
+    return () => removeEventListener('scroll', on);
+  }, []);
+
+  const swatch = p.colors.find((c) => c.name === color);
+  const delta = (swatch?.delta ?? 0) + p.options.reduce((s, o) => s + (o.values.find((v) => v.label === opts[o.name])?.delta ?? 0), 0);
+  const price = Math.max(0, p.price + delta);
+  const compareAt = p.comparePrice ? p.comparePrice + delta : null;
+  const off = discount(price, compareAt);
+  const pre = p.preorder && p.stock <= 0;
+  const sold = p.stock <= 0 && !p.preorder;
+  const ask = p.price <= 0; // price not set yet: show, but can't buy
+  const max = pre ? 10 : Math.min(20, p.stock);
+  const emi = Math.ceil((compareAt ?? price) / 12);
+  const comparing = compare.includes(p.id);
+  const picks: Picks = { ...(color ? { Color: color } : {}), ...opts };
+
+  const pickColor = (c: Swatch) => {
+    setColor(c.name);
+    if (c.image) { const i = gallery.indexOf(c.image); if (i >= 0) setActive(i); }
+  };
+  const item = { id: p.id, slug: p.slug, name: p.name, price, stock: p.stock, preorder: pre, picks, image: swatch?.image || p.images[0] || null, icon: p.icon };
+  const addToCart = () => add(item, qty);
+  const buyNow = () => { add(item, qty, true); setOpen(false); router.push(pay === 'emi' ? '/checkout?pay=online' : '/checkout'); };
+  const heart = () => start(async () => {
+    const r = await toggleWishlist(p.id);
+    if (r.auth) return router.push(`/account/login?next=/product/${p.slug}`);
+    if (r.ok) { setFav(!!r.wished); toast(r.wished ? 'Saved to your list' : 'Removed from your list'); }
+  });
+  const share = (to: 'whatsapp' | 'facebook' | 'copy') => {
+    const url = location.href;
+    if (to === 'copy') { navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); }); return; }
+    const href = to === 'whatsapp' ? `https://wa.me/?text=${encodeURIComponent(`${p.name} ${url}`)}` : `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+    window.open(href, '_blank', 'noopener,noreferrer');
+  };
+
+  const badges = (
+    <>
+      {off > 0 && <span className="chip bg-red-600 text-white">Sale −{off}%</span>}
+      {p.preorder && <span className="chip bg-forest text-cream">Pre-Order</span>}
+      {p.isNew && <span className="chip bg-amber text-bark">NEW</span>}
+    </>
+  );
+
+  return (
+    <>
+      {/* share / save / compare bar */}
+      <div className="mx-auto mt-4 max-w-7xl px-4 lg:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-full bg-paper px-5 py-2.5 shadow-soft ring-1 ring-bark/5">
+          <div className="flex items-center gap-1 text-sm">
+            <span className="mr-1 flex items-center gap-1.5 font-semibold"><Share2 className="size-4" /> Share:</span>
+            <button onClick={() => share('facebook')} className="rounded-full px-2.5 py-1 text-xs font-semibold text-[#1877f2] hover:bg-sand" aria-label="Share on Facebook">Facebook</button>
+            <button onClick={() => share('whatsapp')} className="rounded-full px-2.5 py-1 text-xs font-semibold text-[#128c4a] hover:bg-sand" aria-label="Share on WhatsApp">WhatsApp</button>
+            <button onClick={() => share('copy')} className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-muted hover:bg-sand" aria-label="Copy link">
+              {copied ? <><Check className="size-3.5 text-forest" /> Copied</> : <><Copy className="size-3.5" /> Link</>}
+            </button>
+          </div>
+          <div className="flex items-center gap-1">
+            <button onClick={heart} disabled={pending} aria-pressed={fav} className={cn('flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-sand', fav && 'text-ember')}>
+              <Bookmark className={cn('size-4', fav && 'fill-ember')} /> {fav ? 'Saved' : 'Save'}
+            </button>
+            <button onClick={() => toggleCompare(p.id, p.name)} aria-pressed={comparing} className={cn('flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-sand', comparing && 'text-forest')}>
+              <GitCompareArrows className="size-4" /> {comparing ? 'In compare' : 'Add to compare'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <section className="mx-auto grid max-w-7xl gap-8 px-4 py-6 lg:grid-cols-[minmax(0,460px)_1fr] lg:gap-12 lg:px-6">
+        <div className="lg:sticky lg:top-20 lg:self-start">
+          <Gallery images={gallery} name={p.name} icon={p.icon} active={Math.min(active, Math.max(0, gallery.length - 1))} onActive={setActive} badges={badges} />
+        </div>
+
+        <div>
+          <p className="eyebrow">{p.brand} · {p.categoryName}</p>
+          <h1 className="mt-2 text-2xl font-bold leading-tight text-forest md:text-3xl">{p.name}</h1>
+          <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm">
+            <span className="flex">{[1, 2, 3, 4, 5].map((s) => <Star key={s} className={cn('size-4', s <= Math.round(rating.avg) ? 'fill-amber text-amber' : 'text-bark/25')} />)}</span>
+            <span className="text-muted">{rating.count ? `${rating.avg.toFixed(1)} · ${rating.count} review${rating.count > 1 ? 's' : ''}` : 'No reviews yet'}</span>
+          </a>
+
+          {!ask && (
+            <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <b className="text-3xl text-forest">{priceText(price)}</b>
+              {off > 0 && <><s className="text-muted">{taka(compareAt)}</s><span className="chip bg-red-600/10 text-red-700">You save {taka((compareAt ?? price) - price)}</span></>}
+            </p>
+          )}
+
+          {/* info chips */}
+          <div className="mt-4 flex flex-wrap gap-2 text-[13px]">
+            <span className="rounded-full bg-sand/70 px-3 py-1">Status: <b className={sold ? 'text-red-700' : pre ? 'text-forest' : 'text-forest'}>{sold ? 'Out of stock' : pre ? 'Pre-order' : p.stock <= 5 ? `Only ${p.stock} left` : 'In stock'}</b></span>
+            {p.sku && <span className="rounded-full bg-sand/70 px-3 py-1">Product code: <b>{p.sku}</b></span>}
+            {p.brand && <span className="rounded-full bg-sand/70 px-3 py-1">Brand: <b>{p.brand}</b></span>}
+          </div>
+
+          {p.keyFeatures.length > 0 && (
+            <div className="mt-6">
+              <h2 className="font-sans text-base font-semibold">Key features</h2>
+              <ul className="mt-2 space-y-1.5 text-sm text-bark/85">
+                {p.keyFeatures.map((f) => <li key={f} className="flex gap-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-ember" />{f}</li>)}
+              </ul>
+              <a href="#specification" className="mt-2 inline-block border-b-2 border-ember text-sm font-semibold text-ember">View more info</a>
+            </div>
+          )}
+
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            {!ask && (
+              <span className="flex items-center gap-3 rounded-xl bg-ember/10 px-3 py-2">
+                <span className="grid size-7 place-items-center rounded-full bg-ember text-white"><Star className="size-4 fill-white" /></span>
+                <span><b className="text-base text-ink">{pointsFor(price)}</b> <span className="text-sm">Forest points</span></span>
+              </span>
+            )}
+            {offer && (
+              <div>
+                <Link href={`/offers/${offer.slug}`} className="text-sm font-semibold hover:text-ember">{offer.title} ends in</Link>
+                <div className="mt-1.5"><Countdown to={offer.endsAt} /></div>
+              </div>
+            )}
+          </div>
+
+          {/* colour + options */}
+          {p.colors.length > 0 && (
+            <div className="mt-6">
+              <p className="text-sm"><span className="text-muted">Color:</span> <b>{color}</b></p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {p.colors.map((c) => (
+                  <button key={c.name} onClick={() => pickColor(c)} aria-label={c.name} title={c.name} aria-pressed={color === c.name}
+                    className={cn('size-9 overflow-hidden rounded-full ring-2 ring-offset-2 ring-offset-cream transition', color === c.name ? 'ring-ember' : 'ring-bark/15 hover:ring-bark/40')}
+                    style={{ background: `radial-gradient(circle at 35% 30%, #ffffff77, ${c.hex} 55%)` }}>
+                    {c.image && <img src={c.image} alt="" className="size-full object-cover" />}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {p.options.map((o) => (
+            <label key={o.name} className="mt-5 block text-sm">
+              <span className="text-muted">{o.name}:</span> <b>{opts[o.name]}</b>
+              <select value={opts[o.name]} onChange={(e) => setOpts((x) => ({ ...x, [o.name]: e.target.value }))} className="field mt-2">
+                {o.values.map((v) => <option key={v.label} value={v.label}>{v.label}{v.delta ? ` (${v.delta > 0 ? '+' : '−'}${taka(Math.abs(v.delta))})` : ''}</option>)}
+              </select>
+            </label>
+          ))}
+
+          {ask ? (
+            <div className="mt-7 rounded-3xl border border-ember/30 bg-ember/5 p-5">
+              <p className="font-display text-xl font-bold">Price coming soon</p>
+              <p className="bangla mt-1 text-[13.5px] text-bark/80">এই পণ্যের দাম শীঘ্রই যোগ করা হবে। এখনই দাম জানতে কল বা WhatsApp করুন।</p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <a href={`tel:${SHOP.phone.replace(/[^\d+]/g, '')}`} className="btn btn-forest h-11">Call {SHOP.phone}</a>
+                {SHOP.whatsapp && <a href={`https://wa.me/${SHOP.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Price of ${p.name}?`)}`} target="_blank" rel="noopener noreferrer" className="btn h-11 bg-[#25d366] text-white">Ask on WhatsApp</a>}
+              </div>
+            </div>
+          ) : (<>
+          {/* payment options */}
+          <h2 className="mt-7 font-sans text-base font-semibold">Payment options</h2>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            <PayCard on={pay === 'cash'} onClick={() => setPay('cash')}>
+              <b className="text-lg">{taka(price)}</b>{off > 0 && <s className="ml-2 text-sm text-muted">{taka(compareAt)}</s>}
+              <span className="block text-sm">Cash / online price</span>
+              <span className="block text-xs text-muted">Cash on delivery, bKash, Nagad or card</span>
+            </PayCard>
+            {price >= 5000 && (
+              <PayCard on={pay === 'emi'} onClick={() => setPay('emi')}>
+                <b className="text-lg">{taka(emi)}<span className="text-base">/month</span></b>
+                <span className="block text-sm">Regular price: {taka(compareAt ?? price)}</span>
+                <Link href="/info/emi" onClick={(e) => e.stopPropagation()} className="block text-xs text-muted underline">EMI up to 12 months on credit cards*</Link>
+              </PayCard>
+            )}
+          </div>
+
+          <div ref={buyRef} className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="flex h-11 items-center rounded-full bg-paper ring-1 ring-bark/15">
+              <button className="grid size-11 place-items-center" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Less" disabled={sold}><Minus className="size-4" /></button>
+              <span className="w-8 text-center font-semibold" aria-live="polite">{qty}</span>
+              <button className="grid size-11 place-items-center" onClick={() => setQty(Math.min(max, qty + 1))} aria-label="More" disabled={sold}><Plus className="size-4" /></button>
+            </div>
+            <button className="btn btn-forest h-11 flex-1" disabled={sold} onClick={buyNow}>{pre ? 'Pre-order now' : 'Buy now'}</button>
+            <button className="btn btn-ember h-11 flex-1" disabled={sold} onClick={addToCart}><ShoppingBag className="size-4" /> Add to cart</button>
+          </div>
+          {sold && <p className="mt-3 text-sm text-red-700">Out of stock right now. Save it and we’ll show it in your list when it’s back.</p>}
+          </>)}
+
+          {/* delivery info (Bangla, like local shops) */}
+          <ul className="bangla mt-6 space-y-2 rounded-3xl border border-bark/10 bg-paper p-5 text-[13.5px] leading-relaxed">
+            <li>• <b>ডেলিভারি সময়:</b> {delivery.district}-এর ভেতরে ১–২ দিন (৳{bn(delivery.inside)}), বাইরে ৩–৫ দিন (৳{bn(delivery.outside)})। ৳{bn(delivery.freeOver)}-এর বেশি অর্ডারে ফ্রি ডেলিভারি।</li>
+            {p.preorder && <li>• <b>প্রি-অর্ডার:</b> {p.preorderNote || 'প্রি-অর্ডার পণ্য আসতে ১৫–২০ দিন সময় লাগবে।'}</li>}
+            <li>• <b>ক্যাশ অন ডেলিভারি:</b> পণ্য হাতে পেয়ে টাকা দেওয়ার সুবিধা আছে।</li>
+            <li>• <b>৭ দিনের রিপ্লেসমেন্ট:</b> সমস্যা থাকলে আনবক্সিং ভিডিওসহ জানান।</li>
+            <li>• <b>ওয়ারেন্টি:</b> {p.warranty ? `${bn(p.warranty)} মাস` : 'ব্র্যান্ড'} — দোকানে বা হোম পিকআপে দাবি করা যাবে।</li>
+          </ul>
+          <ul className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+            <li className="flex gap-2"><ShieldCheck className="size-5 shrink-0 text-forest" /><span><b className="block">Genuine</b><span className="text-xs text-muted">With warranty</span></span></li>
+            <li className="flex gap-2"><Truck className="size-5 shrink-0 text-forest" /><span><b className="block">64 districts</b><span className="text-xs text-muted">Cash on delivery</span></span></li>
+            <li className="flex gap-2"><Wrench className="size-5 shrink-0 text-forest" /><span><b className="block">Home pickup</b><span className="text-xs text-muted">For repairs</span></span></li>
+          </ul>
+        </div>
+      </section>
+
+      {/* sticky add-to-cart bar */}
+      <AnimatePresence>
+        {!buyVisible && scrolled && !ask && (
+          <motion.div initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }} transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-bark/10 bg-paper/95 shadow-[0_-12px_30px_-20px_rgb(43_26_16/.5)] backdrop-blur">
+            <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 pr-24 lg:px-6 lg:pr-24">
+              <span className="hidden size-12 shrink-0 overflow-hidden rounded-full bg-sand sm:block">
+                {gallery[0] && <img src={swatch?.image || gallery[0]} alt="" className="size-full object-cover" />}
+              </span>
+              <span className="hidden min-w-0 flex-1 md:block">
+                <b className="line-clamp-1 text-sm">{p.name}</b>
+                <span className="text-xs text-muted">{Object.values(picks).join(' / ')}{Object.keys(picks).length ? ' · ' : ''}{taka(price)}</span>
+              </span>
+              <div className="flex h-11 items-center rounded-full bg-cream ring-1 ring-bark/15">
+                <button className="grid size-10 place-items-center" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Less"><Minus className="size-4" /></button>
+                <span className="w-6 text-center text-sm font-semibold">{qty}</span>
+                <button className="grid size-10 place-items-center" onClick={() => setQty(Math.min(max, qty + 1))} aria-label="More"><Plus className="size-4" /></button>
+              </div>
+              <button className="btn btn-forest h-11 flex-1 md:flex-none md:px-10" disabled={sold} onClick={buyNow}>{pre ? 'Pre-order' : 'Buy now'} · {taka(price * qty)}</button>
+              <button className="btn btn-ember hidden h-11 sm:inline-flex" disabled={sold} onClick={addToCart} aria-label="Add to cart"><ShoppingBag className="size-4" /></button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+
+function PayCard({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={on}
+      className={cn('flex gap-3 rounded-2xl border-2 p-4 text-left transition', on ? 'border-forest bg-forest/5' : 'border-bark/10 bg-paper hover:border-bark/30')}>
+      <span className={cn('mt-1 grid size-5 shrink-0 place-items-center rounded-full border-2', on ? 'border-forest' : 'border-bark/30')}>
+        {on && <span className="size-2.5 rounded-full bg-forest" />}
+      </span>
+      <span className="min-w-0">{children}</span>
+      <CreditCard className="ml-auto hidden size-5 shrink-0 text-muted sm:block" />
+    </button>
+  );
+}
