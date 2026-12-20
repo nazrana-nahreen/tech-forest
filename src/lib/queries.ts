@@ -136,6 +136,11 @@ export async function forYou(viewedIds: number[], limit = 8): Promise<ProductCar
 }
 
 export const getCategories = () => db.select().from(c).orderBy(asc(c.sort));
+/** Live products per category id. */
+export async function categoryCounts() {
+  const rows = await db.select({ id: p.categoryId, n: sql<number>`count(*)::int` }).from(p).where(eq(p.active, true)).groupBy(p.categoryId);
+  return new Map(rows.map((r) => [r.id, r.n]));
+}
 export const getBrands = () => db.select().from(b).orderBy(asc(b.name));
 export const getServices = () => db.select().from(schema.services).orderBy(asc(schema.services.id));
 

@@ -28,13 +28,9 @@ export function SectionNav({ tabs }: { tabs: { id: string; label: string }[] }) 
     return () => io.disconnect();
   }, [tabs]);
   return (
-    <div className="sticky top-[60px] z-20 -mx-1 bg-cream/90 px-1 py-3 backdrop-blur">
-      <div className="no-scrollbar flex gap-2 overflow-x-auto">
-        {tabs.map((t) => (
-          <a key={t.id} href={`#${t.id}`} className={cn('whitespace-nowrap rounded-xl px-5 py-2.5 text-sm font-semibold shadow-sm ring-1 transition', on === t.id ? 'bg-ember text-white ring-ember' : 'bg-paper ring-bark/10 hover:ring-bark/30')}>
-            {t.label}
-          </a>
-        ))}
+    <div className="sticky top-[60px] z-20 border-y-2 border-forest bg-gradient-to-r from-[#d5ddd1] to-paper">
+      <div className="no-scrollbar mx-auto flex max-w-7xl gap-3 overflow-x-auto px-4 pb-2.5 pt-3 lg:px-6">
+        {tabs.map((t) => <a key={t.id} href={`#${t.id}`} aria-current={on === t.id} className="tab">{t.label}</a>)}
       </div>
     </div>
   );
@@ -44,12 +40,12 @@ export function SpecTable({ groups }: { groups: SpecGroup[] }) {
   return (
     <div className="space-y-4">
       {groups.map((g) => (
-        <div key={g.title} className="overflow-hidden rounded-2xl ring-1 ring-bark/10">
-          <p className="bg-forest/8 px-5 py-3 font-semibold text-forest">{g.title}</p>
+        <div key={g.title} className="overflow-hidden ring-1 ring-ink/10">
+          <p className="bg-sand px-4 py-2 text-sm font-semibold">{g.title}</p>
           <dl>
             {g.rows.map((r, i) => (
-              <div key={r.k + i} className="grid grid-cols-[minmax(120px,38%)_1fr] gap-4 border-t border-bark/8 px-5 py-3 text-sm">
-                <dt className="text-muted">{r.k}</dt><dd className="whitespace-pre-line font-medium">{r.v}</dd>
+              <div key={r.k + i} className="grid grid-cols-[minmax(120px,38%)_1fr] gap-4 border-t border-ink/10 px-4 py-2.5 text-[13px] odd:bg-cream">
+                <dt className="font-semibold text-ink/70">{r.k}</dt><dd className="whitespace-pre-line text-ink/75">{r.v}</dd>
               </div>
             ))}
           </dl>

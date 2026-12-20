@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Crumbs, PageBanner } from '@/components/crumbs';
 import type { Metadata } from 'next';
 import { ArrowRight, Mail, MessageSquareWarning, Phone, Wrench } from 'lucide-react';
 import { SHOP } from '@/lib/utils';
@@ -10,10 +11,11 @@ export const metadata: Metadata = { title: 'Contact us' };
 
 export default function Contact() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6">
-      <nav className="text-xs text-muted"><Link href="/" className="hover:text-forest">Home</Link> / <span className="text-ink">Contact us</span></nav>
-      <h1 className="mt-6 text-4xl font-bold text-forest md:text-5xl">Contact us</h1>
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
+    <>
+      <Crumbs items={[['Contact us']]} />
+      <PageBanner title="Contact us" text="Questions about a product, a repair, a bulk order or a student project: call, write or walk in." />
+    <div className="mx-auto max-w-7xl px-4 pb-12 lg:px-6">
+      <div className="mt-6 grid gap-3.5 md:grid-cols-2">
         <Reveal><a href={`tel:${SHOP.phone.replace(/[^\d+]/g, '')}`} className="flex items-center gap-4 rounded-3xl bg-paper p-5 shadow-soft ring-1 ring-bark/5 transition hover:-translate-y-0.5">
           <span className="grid size-11 place-items-center rounded-2xl bg-forest text-cream"><Phone className="size-6" /></span>
           <span><span className="text-sm text-muted">Call us ({SHOP.hours})</span><b className="block text-xl">{SHOP.phone}</b></span>
@@ -35,18 +37,19 @@ export default function Contact() {
       </div>
 
       <section className="mt-9">
-        <h2 className="text-3xl font-bold text-forest">Our sales outlet</h2>
+        <h2 className="text-2xl font-semibold">Our sales outlet</h2>
         <p className="mt-1 text-muted">{SHOP.district} · {SHOP.address}</p>
         <div className="mt-6"><StoreCard compact /></div>
       </section>
 
       <section className="mt-9 grid gap-8 lg:grid-cols-[1fr_1.2fr]">
         <div>
-          <h2 className="text-3xl font-bold text-forest">Send us a message</h2>
+          <h2 className="text-2xl font-semibold">Send us a message</h2>
           <p className="mt-2 text-muted">Questions about a product, bulk orders or a student project — we usually reply within a day.</p>
         </div>
         <ContactForm />
       </section>
     </div>
+    </>
   );
 }

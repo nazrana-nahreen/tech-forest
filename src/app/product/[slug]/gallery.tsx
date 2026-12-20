@@ -2,12 +2,12 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
-import { LineIcon } from '@/components/line-icon';
+import { ProductArt } from '@/components/product-art';
 import { cn } from '@/lib/utils';
 
 /** Main photo with hover zoom, angle thumbnails and a full-screen lightbox (keyboard + swipe). */
-export function Gallery({ images, name, icon, active, onActive, badges }: {
-  images: string[]; name: string; icon: string; active: number; onActive: (i: number) => void; badges?: React.ReactNode;
+export function Gallery({ images, name, icon, hex, active, onActive, badges }: {
+  images: string[]; name: string; icon: string; hex?: string; active: number; onActive: (i: number) => void; badges?: React.ReactNode;
 }) {
   const [box, setBox] = useState(false);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
@@ -28,9 +28,8 @@ export function Gallery({ images, name, icon, active, onActive, badges }: {
 
   if (!n) {
     return (
-      <div className="grain relative grid aspect-square place-items-center overflow-hidden rounded-[2rem] bg-sand ring-1 ring-bark/10">
-        <div className="rings absolute inset-[12%] opacity-60" />
-        <LineIcon name={icon} className="relative size-1/2 text-forest" strokeWidth={1.2} />
+      <div className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-white ring-1 ring-forest/10">
+        <ProductArt icon={icon} name={name} hex={hex} className="size-[78%]" />
         <div className="absolute left-4 top-4 flex flex-col gap-1.5">{badges}</div>
         <p className="absolute bottom-4 text-xs text-muted">Photos coming soon</p>
       </div>
@@ -39,7 +38,7 @@ export function Gallery({ images, name, icon, active, onActive, badges }: {
   return (
     <div>
       <div
-        className="group relative aspect-square cursor-zoom-in overflow-hidden rounded-[2rem] bg-white ring-1 ring-bark/10"
+        className="group relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl bg-white ring-1 ring-bark/10"
         onPointerMove={(e) => {
           if (e.pointerType !== 'mouse') return;
           const r = e.currentTarget.getBoundingClientRect();

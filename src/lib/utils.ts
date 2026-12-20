@@ -99,3 +99,9 @@ export const DEVICES = [
   { id: 'laptop', name: 'Laptop', blurb: 'All brands & MacBooks' },
   { id: 'desktop', name: 'Desktop', blurb: 'PCs, builds & upgrades' },
 ] as const;
+
+/** Colour of the drawing on each category tile. */
+export const CATEGORY_HEX: Record<string, string> = {
+  headphones: '#24302a', chargers: '#eceee9', cables: '#d9622a', 'power-banks': '#2f3a36', earbuds: '#e9ebe6', speakers: '#d9622a',
+  'table-lights': '#24553a', 'smart-watches': '#2a5a36', 'cases-glass': '#b9794a', 'keyboards-mice': '#39433e', 'maker-kits': '#2f3a36', gadgets: '#e8a6b1',
+};

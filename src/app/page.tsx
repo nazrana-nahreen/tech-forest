@@ -1,109 +1,91 @@
 import Link from 'next/link';
-import { eq, sql } from 'drizzle-orm';
-import { ArrowRight, BadgeCheck, GraduationCap, ShieldCheck, Truck, Wrench } from 'lucide-react';
-import { db, schema } from '@/lib/db';
-import { bestSellers, getCategories, getServices, listProducts } from '@/lib/queries';
+import { BadgeCheck, MapPin, ShieldCheck, Truck, Wrench } from 'lucide-react';
+import { bestSellers, categoryCounts, getCategories, getServices, listProducts } from '@/lib/queries';
 import { wishedIds } from './actions/wishlist';
 import { ProductGrid } from '@/components/product-card';
 import { RecommendRails } from '@/components/recommend-rails';
+import { ProductArt } from '@/components/product-art';
+import { SceneCard, ShowcaseTabs, type ShowTab } from '@/components/scene';
 import { LineIcon } from '@/components/line-icon';
 import { Reveal } from '@/components/reveal';
-import { Counter, DrawIcon, FallingLeaves, ForestHero, HomeMotion, HorizontalShowcase, Marquee, PickupJourney, TiltCard } from '@/components/landing';
-import { ScrollStory } from '@/components/scroll-story';
-import { DEVICES, PROJECT_KINDS, taka } from '@/lib/utils';
+import { ForestHero, HomeMotion, PickupJourney } from '@/components/landing';
+import { CATEGORY_HEX, DEVICES, cn, taka } from '@/lib/utils';
 import { deliveryInfo } from '@/lib/codes';
 
-const TINTS = ['#2f6b3c', '#7a4a2a', '#3f6b3a', '#a65424', '#25543a', '#5b3a22'];
-const KIND_ICON: Record<string, string> = { drone: 'drone', robotics: 'robot', iot: 'wifi', science: 'flask', electronics: 'board', software: 'code' };
+/** The two tall tiles; the rest fill the space between and below them. */
+const TALL = ['headphones', 'smart-watches'];
 
 export default async function Home() {
-  const [categories, featured, fresh, best, services, wished, counts] = await Promise.all([
-    getCategories(), listProducts({ limit: 10 }), listProducts({ sort: 'newest', limit: 5 }), bestSellers(8),
-    getServices(), wishedIds(),
-    db.select({ id: schema.products.categoryId, n: sql<number>`count(*)::int` }).from(schema.products).where(eq(schema.products.active, true)).groupBy(schema.products.categoryId),
+  const [categories, all, fresh, best, services, wished, counts] = await Promise.all([
+    getCategories(), listProducts({ limit: 100 }), listProducts({ sort: 'newest', limit: 5 }), bestSellers(8), getServices(), wishedIds(), categoryCounts(),
   ]);
-  const total = counts.reduce((s, c) => s + c.n, 0);
   const del = deliveryInfo();
-  const half = Math.ceil(categories.length / 2);
-  const chips = categories.map((c) => ({ label: c.name, icon: c.icon, href: `/accessories?category=${c.slug}` }));
+  const tall = TALL.map((s) => categories.find((c) => c.slug === s)).filter((c) => c !== undefined);
+  const rest = categories.filter((c) => !tall.includes(c));
+  const ordered = [tall[0], ...rest.slice(0, 3), tall[1], ...rest.slice(3)].filter(Boolean);
+
+  // one product of each category in turn, up to six
+  const six = (slugs: string[]) => {
+    const groups = slugs.map((s) => all.filter((p) => p.category === s && p.price > 0));
+    return [0, 1, 2, 3].flatMap((n) => groups.map((g) => g[n])).filter(Boolean).slice(0, 6);
+  };
+  const tabs: ShowTab[] = [
+    { key: 'audio', label: 'Audio', title: 'Good sound for every part of your day', copy: 'From the morning bus to late-night study: headphones, pocket-size earbuds and speakers that fill the room.', cta: 'Shop audio', href: '/accessories?category=headphones', items: six(['headphones', 'earbuds', 'speakers']) },
+    { key: 'power', label: 'Charging', title: 'Power that keeps up with you', copy: 'Fast chargers, strong cables and power banks, so your phone lasts as long as you do.', cta: 'Shop charging', href: '/accessories?category=chargers', items: six(['chargers', 'cables', 'power-banks']) },
+    { key: 'desk', label: 'Desk & maker', title: 'A desk you want to sit at', copy: 'Soft light for reading, a keyboard that feels right, and kits for the project you have been planning.', cta: 'Shop desk gear', href: '/accessories?category=table-lights', items: six(['table-lights', 'keyboards-mice', 'maker-kits']) },
+    { key: 'wear', label: 'Everyday carry', title: 'Wear it, carry it, protect it', copy: 'Smart watches, cases and tempered glass, plus the earbuds and cable that never leave your bag.', cta: 'Shop watches', href: '/accessories?category=smart-watches', items: six(['smart-watches', 'cases-glass', 'earbuds', 'cables']) },
+  ];
 
   return (
     <HomeMotion>
       <ForestHero />
 
-      <Marquee rows={[chips.slice(0, half), chips.slice(half)]} />
-
-      <ScrollStory name="headphones" />
-
-      {/* ---------------- THREE PATHS ---------------- */}
-      <section id="paths" className="mx-auto max-w-7xl scroll-mt-32 px-4 py-14 lg:px-6">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow">Three paths through the forest</p>
-          <h2 className="mt-3 text-4xl font-bold text-forest md:text-5xl">What brings you here today?</h2>
-        </Reveal>
-        <div className="mt-7 grid gap-5 md:grid-cols-3">
-          {[
-            { href: '/accessories', icon: 'headphones', title: 'Accessories', text: 'Chargers, cables, headphones, table lights, smart watches and trendy gadgets — genuine, with warranty.', cta: 'Shop now', tone: 'bg-paper text-ink ring-1 ring-bark/10' },
-            { href: '/servicing', icon: 'multimeter', title: 'Servicing', text: 'Mobile, laptop & desktop repair. Free diagnosis, clear quotes — and home pickup if you can’t come in.', cta: 'Book a repair', tone: 'bg-forest text-cream' },
-            { href: '/building', icon: 'drone', title: 'Build a Project', text: 'Drones, robots, IoT and science models for school, college and university — built, tested and explained.', cta: 'Start a project', tone: 'bg-ember text-white' },
-          ].map((c, i) => (
-            <Reveal key={c.href} delay={i * 0.1} className="h-full">
-              <TiltCard href={c.href} className={`h-full rounded-[2rem] p-6 shadow-soft ${c.tone}`}>
-                <span className="rings absolute -right-20 -top-20 size-56 opacity-40" />
-                <DrawIcon name={c.icon} className="relative size-20" />
-                <span className="relative mt-6 block font-display text-3xl font-bold">{c.title}</span>
-                <span className="relative mt-2 block text-sm leading-relaxed opacity-80">{c.text}</span>
-                <span className="relative mt-6 inline-flex items-center gap-2 text-sm font-semibold">{c.cta} <ArrowRight className="size-4 transition group-hover:translate-x-1.5" /></span>
-              </TiltCard>
-            </Reveal>
-          ))}
-        </div>
-
-        <div className="mt-9 grid grid-cols-2 gap-6 rounded-[2rem] bg-sand/60 p-6 text-center md:grid-cols-4">
-          {[[total, '', 'Products in stock'], [categories.length, '', 'Gadget categories'], [services.length, '+', 'Repair services'], [64, '', 'Districts we deliver to']].map(([n, s, l]) => (
-            <div key={l as string}>
-              <p className="font-display text-4xl font-bold text-forest md:text-5xl"><Counter to={n as number} suffix={s as string} /></p>
-              <p className="mt-1 text-sm text-muted">{l as string}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <ScrollStory name="earbuds" />
-
-      {/* ---------------- FEATURED ---------------- */}
-      <section className="mx-auto max-w-7xl px-4 py-14 lg:px-6">
-        <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Hand-picked</p>
-            <h2 className="mt-2 text-4xl font-bold text-forest">Trending gadgets</h2>
+      {/* ---------------- CATEGORIES ---------------- */}
+      <section className="mx-auto max-w-7xl px-4 pb-12 pt-4 lg:px-6">
+        <h2 className="sr-only">Shop by category</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="contents lg:col-span-4 lg:grid lg:grid-cols-[1.15fr_3fr_1.15fr] lg:gap-3">
+            {[ordered.slice(0, 1), [...ordered.slice(1, 4), ...ordered.slice(5, 8)], ordered.slice(4, 5)].map((group, g) => (
+              <div key={g} className={cn('contents', g === 1 && 'lg:grid lg:grid-cols-3 lg:gap-3')}>
+                {group.map((c, i) => <CategoryTile key={c.slug} c={c} n={counts.get(c.id) ?? 0} big={g !== 1} delay={g * 0.08 + i * 0.04} />)}
+              </div>
+            ))}
           </div>
-          <Link href="/accessories" className="btn btn-outline btn-sm text-forest">See all products</Link>
-        </Reveal>
-        <ProductGrid items={featured} wished={wished} />
+          {ordered.slice(8).map((c, i) => <CategoryTile key={c.slug} c={c} n={counts.get(c.id) ?? 0} delay={i * 0.05} />)}
+        </div>
       </section>
 
-      {/* ---------------- CATEGORY SHOWCASE (pinned horizontal scroll) ---------------- */}
-      <HorizontalShowcase items={categories.map((c, i) => ({
-        label: c.name, icon: c.icon, href: `/accessories?category=${c.slug}`, tint: TINTS[i % TINTS.length],
-        count: counts.find((x) => x.id === c.id)?.n ?? 0,
-      }))} />
+      <ShowcaseTabs tabs={tabs} />
 
-      <div className="h-20" />
-      <ScrollStory name="repair" />
+      {/* ---------------- WHAT WE DO ---------------- */}
+      <section className="mx-auto grid max-w-7xl gap-3.5 px-4 pb-12 pt-4 md:grid-cols-2 lg:px-6">
+        <SceneCard title="Headphones & speakers" text="Wireless sound for travel, study and home" href="/accessories?category=speakers" set="audio" />
+        <SceneCard title="Chargers & power banks" text="Fast, safe charging at home and on the move" href="/accessories?category=power-banks" set="power" />
+        <SceneCard title="Mobile, laptop & desktop servicing" text="Free diagnosis and a clear quote before we start" href="/servicing" image={{ src: '/images/servicing.webp', w: 966, h: 718 }} />
+        <SceneCard title="Build a project" text="Drones, robots and science models for students" href="/building" image={{ src: '/images/building-kits.webp', over: '/images/building-drone.webp', w: 1080, h: 814 }} />
+        <SceneCard title="Lights & desk" text="Table lamps, keyboards and mice" href="/accessories?category=table-lights" set="desk" />
+        <SceneCard title="Watches, cases & glass" text="Wear it, and keep your phone safe" href="/accessories?category=cases-glass" set="wear" />
+      </section>
 
-      {/* ---------------- SERVICING + HOME PICKUP ---------------- */}
-      <section className="mx-auto max-w-7xl px-4 py-14 lg:px-6">
-        <div className="grid items-end gap-6 md:grid-cols-2">
-          <Reveal>
-            <p className="eyebrow">Servicing · home pickup</p>
-            <h2 className="mt-3 text-4xl font-bold leading-tight text-forest md:text-5xl">Can’t come to the shop?<br />Our van comes to you.</h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="text-bark/80">Book a home pickup for any faulty phone, laptop or gadget. We collect it from your door, repair it at our workshop and deliver it back — with tracking at every step. Pickup charge from {taka(del.pickupFee)}, free for warranty repairs.</p>
-          </Reveal>
-        </div>
-        <div className="mt-9">
+      {fresh.length > 0 && (
+        <section className="bg-paper">
+          <div className="mx-auto max-w-7xl px-4 py-11 lg:px-6">
+            <div className="mb-6 flex items-end justify-between gap-4">
+              <h2 className="text-2xl font-semibold md:text-3xl">New arrivals</h2>
+              <Link href="/accessories" className="text-sm font-semibold text-forest hover:text-ember">See all products &gt;</Link>
+            </div>
+            <ProductGrid items={fresh} wished={wished} />
+          </div>
+        </section>
+      )}
+
+      {/* ---------------- HOME PICKUP ---------------- */}
+      <section className="mx-auto max-w-7xl px-4 py-12 lg:px-6">
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <h2 className="text-2xl font-semibold md:text-3xl">Can’t come to the shop? Our van comes to you.</h2>
+          <p className="mt-2 text-sm text-ink/70">We collect your faulty device from home, repair it at our workshop and bring it back, with tracking at every step. Pickup from {taka(del.pickupFee)}, free for warranty repairs.</p>
+        </Reveal>
+        <div className="mx-auto mt-6 max-w-5xl">
           <PickupJourney steps={[
             { title: 'Book online', text: 'Tell us the problem and pick a time slot.', icon: 'phone' },
             { title: 'We pick it up', text: 'Our vehicle collects the device from your home.', icon: 'truck' },
@@ -111,106 +93,57 @@ export default async function Home() {
             { title: 'Delivered back', text: 'Back at your door, with repair warranty.', icon: 'shield' },
           ]} />
         </div>
-        <div className="mt-9 grid gap-4 md:grid-cols-3">
-          {DEVICES.map((d, i) => (
-            <Reveal key={d.id} delay={i * 0.08}>
-              <Link href={`/servicing?device=${d.id}`} className="group block h-full rounded-3xl bg-paper p-5 ring-1 ring-bark/10 transition hover:-translate-y-1 hover:shadow-lift">
-                <div className="flex items-center justify-between">
-                  <LineIcon name={d.id === 'mobile' ? 'phone' : d.id} className="size-12 text-forest transition group-hover:text-ember" />
-                  <ArrowRight className="size-5 text-muted transition group-hover:translate-x-1 group-hover:text-ember" />
-                </div>
-                <h3 className="mt-4 text-2xl font-bold text-forest">{d.name} servicing</h3>
-                <ul className="mt-3 space-y-1.5 text-sm text-bark/75">
-                  {services.filter((s) => s.device === d.id).slice(0, 3).map((s) => <li key={s.id} className="flex justify-between gap-2"><span>{s.name}</span><span className="font-semibold text-ember">{taka(s.priceFrom)}+</span></li>)}
-                </ul>
-              </Link>
-            </Reveal>
+        <div className="mt-6 grid gap-3 md:grid-cols-3">
+          {DEVICES.map((d) => (
+            <Link key={d.id} href={`/servicing?device=${d.id}`} className="group flex gap-4 rounded-2xl bg-paper p-4 ring-1 ring-forest/10 transition hover:shadow-lift">
+              <LineIcon name={d.id === 'mobile' ? 'phone' : d.id} className="size-11 shrink-0 text-forest transition group-hover:text-ember" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{d.name} servicing</span>
+                <span className="mt-1.5 block space-y-1 text-[13px] text-ink/70">
+                  {services.filter((s) => s.device === d.id).slice(0, 3).map((s) => <span key={s.id} className="flex justify-between gap-2"><span>{s.name}</span><span className="font-semibold text-forest">{taka(s.priceFrom)}+</span></span>)}
+                </span>
+              </span>
+            </Link>
           ))}
         </div>
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link href="/servicing?pickup=1#book" className="btn btn-ember"><Truck className="size-4" /> Book home pickup</Link>
           <Link href="/servicing#book" className="btn btn-outline text-forest"><Wrench className="size-4" /> Walk-in repair</Link>
         </div>
       </section>
 
-      <ScrollStory name="charging" />
-
-      {/* ---------------- STUDENTS ---------------- */}
-      <section className="logs overflow-hidden">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 lg:grid-cols-[1fr_1.2fr] lg:px-6">
-          <Reveal>
-            <p className="eyebrow !text-amber">Build a project · for students</p>
-            <h2 className="mt-3 text-4xl font-bold leading-tight md:text-6xl">Your idea,<br />built & flying.</h2>
-            <p className="mt-5 max-w-md text-cream/75">School science fair, college robotics club or a university thesis prototype — create a student account, send your idea and we quote, build, test and teach you how it works.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/account/register?student=1" className="btn btn-ember"><GraduationCap className="size-4" /> Create student account</Link>
-              <Link href="/building" className="btn border border-cream/30 text-cream hover:bg-cream hover:text-forest">How it works</Link>
-            </div>
-          </Reveal>
-          <div className="relative">
-            <DrawIcon name="drone" className="pointer-events-none absolute -right-10 -top-24 size-72 text-amber/25" />
-            <div className="relative grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {PROJECT_KINDS.map((k, i) => (
-                <Reveal key={k.id} delay={i * 0.06}>
-                  <Link href={`/building?kind=${k.id}`} className="group flex h-full flex-col rounded-3xl bg-cream/8 p-5 ring-1 ring-cream/15 backdrop-blur transition hover:-translate-y-1 hover:bg-cream/15">
-                    <span className="grid size-12 place-items-center rounded-2xl bg-amber/15 text-amber transition group-hover:bg-ember group-hover:text-white">
-                      <LineIcon name={KIND_ICON[k.id]} className="size-7" />
-                    </span>
-                    <span className="mt-4 font-display text-lg font-bold leading-tight">{k.name}</span>
-                    <span className="mt-1 text-xs text-cream/60">{k.blurb}</span>
-                  </Link>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <ScrollStory name="gadgets" />
-
-      {fresh.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pt-20 lg:px-6">
-          <Reveal className="mb-8"><p className="eyebrow">Just landed</p><h2 className="mt-2 text-4xl font-bold text-forest">New arrivals</h2></Reveal>
-          <ProductGrid items={fresh} wished={wished} />
-        </section>
-      )}
-
-      <RecommendRails best={best} wished={wished} />
+      <div className="bg-paper"><RecommendRails best={best} wished={wished} /></div>
 
       {/* ---------------- TRUST ---------------- */}
-      <section className="mx-auto max-w-7xl px-4 pb-10 lg:px-6">
-        <div className="grid gap-4 rounded-[2rem] bg-sand/60 p-5 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            [ShieldCheck, 'Genuine products', 'Brand warranty on every item'],
-            [Wrench, 'Repair warranty', 'On parts and workmanship'],
-            [Truck, `Delivery ${taka(del.inside)} in ${del.district}`, `${taka(del.outside)} elsewhere · COD`],
-            [BadgeCheck, 'Student friendly', 'Offers on project building'],
-          ].map(([Icon, t, s]) => {
-            const I = Icon as typeof ShieldCheck;
-            return (
-              <div key={t as string} className="flex items-center gap-3">
-                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-forest text-cream"><I className="size-5" /></span>
-                <span><span className="block font-semibold">{t as string}</span><span className="text-xs text-muted">{s as string}</span></span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ---------------- FINAL CTA ---------------- */}
-      <section className="relative mx-4 mb-16 overflow-hidden rounded-[2.5rem] bg-forest text-cream lg:mx-auto lg:max-w-7xl">
-        <FallingLeaves />
-        <div className="relative px-6 py-14 text-center">
-          <Reveal>
-            <h2 className="mx-auto max-w-3xl text-4xl font-bold md:text-6xl">Join the forest — it’s free.</h2>
-            <p className="mx-auto mt-4 max-w-xl text-cream/75">One account for orders, repairs with home pickup, saved addresses, wishlist, compare and student projects.</p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link href="/account/register" className="btn btn-ember shine">Create my account</Link>
-              <Link href="/stores" className="btn border border-cream/30 text-cream hover:bg-cream hover:text-forest">Visit our store</Link>
-            </div>
-          </Reveal>
+      <section className="bg-sand/60">
+        <div className="mx-auto max-w-7xl px-4 py-11 text-center lg:px-6">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-7 lg:grid-cols-4">
+            {([
+              [ShieldCheck, 'Genuine products', 'Brand warranty on every item'],
+              [Wrench, 'Repair warranty', 'On parts and workmanship'],
+              [Truck, `Delivery ${taka(del.inside)} in ${del.district}`, `${taka(del.outside)} elsewhere, cash on delivery`],
+              [BadgeCheck, 'Student friendly', 'Offers on project building'],
+            ] as const).map(([Icon, t, s]) => (
+              <div key={t}><Icon className="mx-auto size-8 text-ink/55" strokeWidth={1.6} /><p className="mt-2 text-[15px] font-semibold text-ink/80">{t}</p><p className="text-xs text-muted">{s}</p></div>
+            ))}
+          </div>
+          <Link href="/stores" className="mt-9 inline-flex h-11 items-center gap-2 border-2 border-ink/70 px-6 font-nav text-lg font-semibold uppercase text-ink/80 transition hover:border-forest hover:bg-forest hover:text-cream"><MapPin className="size-5" /> Find our store</Link>
         </div>
       </section>
     </HomeMotion>
+  );
+}
+
+function CategoryTile({ c, n, big = false, delay = 0 }: { c: { slug: string; name: string; icon: string }; n: number; big?: boolean; delay?: number }) {
+  return (
+    <Reveal delay={delay} className="h-full">
+      <Link href={`/accessories?category=${c.slug}`} className={cn('group flex h-full min-h-[104px] items-center justify-between gap-1 overflow-hidden rounded-lg bg-sand/80 pl-3 transition hover:bg-sand hover:shadow-lift lg:min-h-[132px]', big && 'lg:flex-col lg:pl-0 lg:pt-4')}>
+        <span className={cn('min-w-0', big && 'lg:text-center')}>
+          <span className={cn('block text-[13.5px] font-semibold leading-tight lg:text-[15px]', big && 'lg:text-xl')}>{c.name}</span>
+          <span className="mt-0.5 block text-xs text-muted">{n} {n === 1 ? 'product' : 'products'}</span>
+        </span>
+        <ProductArt icon={c.icon} hex={CATEGORY_HEX[c.slug]} className={cn('w-[46%] max-w-[112px] shrink-0 transition-transform duration-500 group-hover:scale-105', big && 'lg:w-[88%] lg:max-w-none')} />
+      </Link>
+    </Reveal>
   );
 }

@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SlidersHorizontal, X } from 'lucide-react';
-import { getBrands, getCategories, listProducts } from '@/lib/queries';
+import { categoryCounts, getBrands, getCategories, listProducts } from '@/lib/queries';
 import { wishedIds } from '../actions/wishlist';
 import { ProductGrid } from '@/components/product-card';
 import { LineIcon } from '@/components/line-icon';
-import { cn } from '@/lib/utils';
+import { Crumbs } from '@/components/crumbs';
+import { ProductArt } from '@/components/product-art';
+import { CATEGORY_HEX, cn } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Accessories' };
 
@@ -23,7 +25,7 @@ export default async function Accessories({ searchParams }: PageProps<'/accessor
     min: Number(one('min')) || undefined, max: Number(one('max')) || undefined,
     instock: one('instock') === '1', offers: one('offers') === '1', isNew: one('new') === '1',
   };
-  const [cats, brands, items, wished] = await Promise.all([getCategories(), getBrands(), listProducts({ ...f, limit: 100 }), wishedIds()]);
+  const [cats, brands, items, wished, counts] = await Promise.all([getCategories(), getBrands(), listProducts({ ...f, limit: 100 }), wishedIds(), categoryCounts()]);
   const cat = cats.find((c) => c.slug === f.category);
 
   const href = (patch: Record<string, string | number | undefined>) => {
@@ -44,20 +46,7 @@ export default async function Accessories({ searchParams }: PageProps<'/accessor
   ].filter(Boolean) as { label: string; href: string }[];
 
   const Filters = (
-    <div className="space-y-6">
-      <div>
-        <h3 className="eyebrow">Category</h3>
-        <ul className="mt-3 space-y-1">
-          <li><Link href={href({ category: '' })} className={cn('flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm', !cat ? 'bg-forest text-cream' : 'hover:bg-sand')}><LineIcon name="leaf" className="size-5" /> All accessories</Link></li>
-          {cats.map((c) => (
-            <li key={c.slug}>
-              <Link href={href({ category: c.slug })} className={cn('flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm', cat?.slug === c.slug ? 'bg-forest text-cream' : 'hover:bg-sand')}>
-                <LineIcon name={c.icon} className="size-5" /> {c.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <div className="grid gap-6 sm:grid-cols-3">
       <div>
         <h3 className="eyebrow">Price</h3>
         <ul className="mt-3 space-y-1 text-sm">
@@ -94,26 +83,34 @@ export default async function Accessories({ searchParams }: PageProps<'/accessor
 
   return (
     <>
-      <section className="logs">
-        <div className="mx-auto max-w-7xl px-4 py-7 lg:px-6">
-          <p className="eyebrow !text-amber">Accessories</p>
-          <h1 className="mt-1 text-3xl font-bold md:text-4xl">{cat?.name ?? (f.q ? `Results for “${f.q}”` : 'Everything for your tech')}</h1>
-          <p className="mt-1 text-sm text-cream/75">Chargers, table lights, headphones, power banks, maker kits and more.</p>
+      <Crumbs heading items={cat || f.q ? [['Accessories', '/accessories'], [cat?.name ?? `Results for “${f.q}”`]] : [['Accessories']]} />
+
+      <nav aria-label="Categories" className="bg-sand/70">
+        <div className="no-scrollbar mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-2.5 lg:grid lg:grid-cols-12 lg:px-6">
+          {cats.map((c) => {
+            const on = cat?.slug === c.slug;
+            return (
+              <Link key={c.slug} href={href({ category: on ? '' : c.slug })} aria-current={on ? 'true' : undefined}
+                className={cn('group flex w-[100px] shrink-0 flex-col items-center rounded-lg px-1 pb-1.5 pt-1 text-center transition lg:w-auto', on ? 'bg-forest text-cream' : 'bg-paper hover:shadow-lift')}>
+                <ProductArt icon={c.icon} hex={CATEGORY_HEX[c.slug]} className="size-16 transition-transform duration-500 group-hover:scale-105" />
+                <span className="mt-1 flex flex-1 items-center text-[11.5px] font-semibold leading-tight">{c.name}</span>
+                <span className={cn('text-[11px]', on ? 'text-cream/75' : 'text-muted')}>{counts.get(c.id) ?? 0} items</span>
+              </Link>
+            );
+          })}
         </div>
-      </section>
+      </nav>
 
-      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-10 lg:grid-cols-[210px_minmax(0,1fr)] lg:px-6">
-        <aside className="hidden lg:block"><div className="sticky top-20">{Filters}</div></aside>
-
+      <div className="mx-auto max-w-7xl px-4 pb-12 pt-4 lg:px-6">
         <div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <details className="lg:hidden [&_summary::-webkit-details-marker]:hidden">
-              <summary className="btn btn-outline btn-sm cursor-pointer text-forest"><SlidersHorizontal className="size-4" /> Filters</summary>
-              <div className="card mt-3 p-4">{Filters}</div>
+          <div className="relative flex flex-wrap items-center justify-between gap-3">
+            <details className="max-sm:w-full [&_summary::-webkit-details-marker]:hidden">
+              <summary className="btn btn-outline btn-sm cursor-pointer bg-paper text-forest"><SlidersHorizontal className="size-4" /> Filters{active.length > 0 && ` (${active.length})`}</summary>
+              <div className="card mt-2 p-5 shadow-lift sm:absolute sm:left-0 sm:z-20 sm:w-[720px] sm:max-w-full">{Filters}</div>
             </details>
-            <p className="text-sm text-muted"><b className="text-ink">{items.length}</b> products</p>
-            <form action="/accessories" className="flex w-full items-center gap-2 sm:w-auto">
-              {Object.entries({ q: f.q, category: f.category, brand: f.brand, min: f.min, max: f.max, instock: f.instock ? 1 : '', offers: f.offers ? 1 : '', new: f.isNew ? 1 : '' })
+            <p className="text-sm text-muted"><b className="text-ink">{items.length}</b> {items.length === 1 ? 'product' : 'products'}</p>
+            <form action="/accessories" className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
+              {Object.entries({ q: '', category: f.category, brand: f.brand, min: f.min, max: f.max, instock: f.instock ? 1 : '', offers: f.offers ? 1 : '', new: f.isNew ? 1 : '' })
                 .map(([k, v]) => v ? <input key={k} type="hidden" name={k} value={String(v)} /> : null)}
               <input name="q" defaultValue={f.q} placeholder="Search…" className="field !min-h-10 !w-auto min-w-0 flex-1 !py-2 text-sm sm:!w-56 sm:flex-none" aria-label="Search accessories" />
               <select name="sort" defaultValue={f.sort} className="field !min-h-10 !w-auto min-w-0 max-w-[40%] !py-2 text-sm sm:max-w-none" aria-label="Sort">
@@ -128,8 +125,8 @@ export default async function Accessories({ searchParams }: PageProps<'/accessor
               <Link href="/accessories" className="chip text-ember underline">Clear all</Link>
             </div>
           )}
-          <div className="mt-6">
-            {items.length ? <ProductGrid items={items} wished={wished} narrow /> : (
+          <div className="mt-4">
+            {items.length ? <ProductGrid items={items} wished={wished} /> : (
               <div className="card grid place-items-center py-14 text-center">
                 <div className="rings grid size-28 place-items-center"><LineIcon name="leaf" className="size-10 text-forest" /></div>
                 <p className="mt-4 font-display text-2xl">Nothing matched</p>

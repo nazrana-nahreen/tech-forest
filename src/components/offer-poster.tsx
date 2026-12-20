@@ -10,9 +10,9 @@ const THEMES: Record<string, string> = {
 
 /** The offer's uploaded banner, or a generated poster in the shop's colours. */
 export function OfferPoster({ offer, className }: { offer: Pick<Offer, 'title' | 'summary' | 'banner' | 'theme' | 'startsAt' | 'endsAt'>; className?: string }) {
-  if (offer.banner) return <img src={offer.banner} alt={offer.title} className={cn('w-full rounded-[1.5rem] object-cover', className)} />;
+  if (offer.banner) return <img src={offer.banner} alt={offer.title} className={cn('w-full rounded-2xl object-cover', className)} />;
   return (
-    <div className={cn('relative isolate flex flex-col justify-between overflow-hidden rounded-[1.5rem] bg-gradient-to-br p-7 text-cream', THEMES[offer.theme] ?? THEMES.forest, className)}>
+    <div className={cn('relative isolate flex flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br p-7 text-cream', THEMES[offer.theme] ?? THEMES.forest, className)}>
       <div className="rings absolute -right-24 -top-24 -z-10 size-80 opacity-40" />
       <div className="rings absolute -bottom-32 -left-20 -z-10 size-72 opacity-25" />
       <div className="flex items-center justify-between">

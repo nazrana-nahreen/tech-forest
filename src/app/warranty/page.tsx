@@ -1,3 +1,4 @@
+import { Crumbs, PageBanner } from '@/components/crumbs';
 import type { Metadata } from 'next';
 import { Check, X } from 'lucide-react';
 import { getBrands } from '@/lib/queries';
@@ -8,13 +9,8 @@ export default async function Warranty() {
   const brands = await getBrands();
   return (
     <>
-      <section className="logs">
-        <div className="mx-auto max-w-7xl px-4 py-9 lg:px-6">
-          <p className="eyebrow !text-amber">Warranty policy</p>
-          <h1 className="mt-2 text-4xl font-bold md:text-5xl">Honest warranty, no runaround.</h1>
-          <p className="mt-2 max-w-2xl text-cream/75">Bring the product and your order code to the shop. We check it, and repair or replace it under the brand warranty below.</p>
-        </div>
-      </section>
+      <Crumbs items={[['Warranty policy']]} />
+      <PageBanner title="Warranty policy" text="Bring the product and your order code to the shop. We check it, and repair or replace it under the brand warranty below." />
       <div className="mx-auto max-w-7xl space-y-10 px-4 py-9 lg:px-6">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {brands.map((b) => (

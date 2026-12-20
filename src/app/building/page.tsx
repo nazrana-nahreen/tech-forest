@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { Crumbs } from '@/components/crumbs';
 import type { Metadata } from 'next';
 import { GraduationCap } from 'lucide-react';
 import { getUser } from '@/lib/auth';
@@ -27,15 +28,16 @@ export default async function Building({ searchParams }: PageProps<'/building'>)
 
   return (
     <>
-      <section className="logs overflow-hidden">
+      <Crumbs items={[['Build a project']]} />
+      <section className="hero-band overflow-hidden">
         <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-9 lg:grid-cols-[1fr_1.1fr] lg:px-6">
           <div>
-            <p className="eyebrow !text-amber">Building · for students</p>
-            <h1 className="mt-3 text-4xl font-bold leading-tight md:text-6xl">Build the project<br />you’ll be proud of.</h1>
-            <p className="mt-4 max-w-xl text-cream/75">For school, college and university students — drones, robots, IoT and science projects. We help you plan, source parts, build, test and understand every piece.</p>
+            <p className="eyebrow">Building · for students</p>
+            <h1 className="mt-2 text-3xl font-semibold leading-tight text-ink/85 md:text-5xl">Build the project<br />you’ll be proud of.</h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink/70">For school, college and university students — drones, robots, IoT and science projects. We help you plan, source parts, build, test and understand every piece.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href="#request" className="btn btn-ember">Request a project</a>
-              {!user && <Link href="/account/register?student=1&next=/building%23request" className="btn btn-outline"><GraduationCap className="size-4" /> Create student account</Link>}
+              {!user && <Link href="/account/register?student=1&next=/building%23request" className="btn btn-outline text-forest"><GraduationCap className="size-4" /> Create student account</Link>}
             </div>
           </div>
           <div className="relative mx-auto aspect-[1080/814] w-full max-w-2xl">
@@ -47,7 +49,7 @@ export default async function Building({ searchParams }: PageProps<'/building'>)
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-10 lg:px-6">
-        <h2 className="text-3xl font-bold text-forest md:text-4xl">What we build</h2>
+        <h2 className="text-2xl font-semibold md:text-3xl">What we build</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {PROJECT_KINDS.map((k, i) => (
             <Reveal key={k.id} delay={i * 0.05}>
@@ -63,9 +65,9 @@ export default async function Building({ searchParams }: PageProps<'/building'>)
         </div>
       </section>
 
-      <section className="grain">
+      <section className="bg-sand/60">
         <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6">
-          <h2 className="text-3xl font-bold text-forest md:text-4xl">Made for every level</h2>
+          <h2 className="text-2xl font-semibold md:text-3xl">Made for every level</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {LEVELS.map((l, i) => (
               <Reveal key={l.id} delay={i * 0.08}>
@@ -92,7 +94,7 @@ export default async function Building({ searchParams }: PageProps<'/building'>)
       <section id="request" className="mx-auto grid max-w-7xl scroll-mt-24 gap-10 px-4 py-12 lg:grid-cols-[1fr_1.3fr] lg:px-6">
         <div>
           <p className="eyebrow">Project request</p>
-          <h2 className="mt-2 text-4xl font-bold text-forest">Tell us about your project</h2>
+          <h2 className="mt-2 text-2xl font-semibold md:text-3xl">Tell us about your project</h2>
           <p className="mt-3 text-muted">Requests are linked to your Student Portal so you can follow progress, see the quote and accept it online. You get a PJ- code for tracking.</p>
         </div>
         {user ? (
@@ -113,7 +115,7 @@ export default async function Building({ searchParams }: PageProps<'/building'>)
       {kits.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pb-16 lg:px-6">
           <div className="mb-6 flex items-end justify-between">
-            <h2 className="text-3xl font-bold text-forest">Kits & parts for builders</h2>
+            <h2 className="text-2xl font-semibold md:text-3xl">Kits & parts for builders</h2>
             <Link href="/accessories?category=maker-kits" className="text-sm font-semibold text-ember hover:underline">All maker kits</Link>
           </div>
           <ProductGrid items={kits} wished={wished} narrow />

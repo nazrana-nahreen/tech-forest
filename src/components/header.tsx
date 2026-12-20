@@ -30,13 +30,13 @@ export async function Header() {
     },
   ];
   return (
-    <header className="sticky top-0 z-40 border-b border-bark/10 bg-cream/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-forest/10 bg-paper/95 shadow-[0_1px_6px_rgb(18_48_27/.12)] backdrop-blur-xl">
       <div className="mx-auto flex h-[60px] max-w-7xl items-center gap-3 px-4 lg:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Tech Forest home">
           <Image src="/images/logo.webp" alt="" width={38} height={38} className="rounded-full ring-2 ring-forest/15" priority />
-          <span className="hidden leading-none sm:block">
-            <span className="block font-display text-[18px] font-bold text-forest">Tech Forest</span>
-            <span className="mt-0.5 block text-[8px] font-semibold uppercase tracking-[.1em] text-ember">Accessories & Service</span>
+          <span className="block leading-none">
+            <span className="block font-nav text-[21px] font-extrabold uppercase tracking-tight text-forest">Tech Forest</span>
+            <span className="mt-0.5 block text-[8px] font-semibold uppercase tracking-[.12em] text-ember">Accessories & Service</span>
           </span>
         </Link>
         <HeaderNav menus={menus} />

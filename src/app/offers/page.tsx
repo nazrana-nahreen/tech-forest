@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Crumbs, PageBanner } from '@/components/crumbs';
 import type { Metadata } from 'next';
 import { CalendarDays, Store } from 'lucide-react';
 import { activeOffers, listProducts } from '@/lib/queries';
@@ -14,11 +15,11 @@ export default async function Offers() {
   const [offers, deals, wished] = await Promise.all([activeOffers(), listProducts({ offers: true, sort: 'discount', limit: 10 }), wishedIds()]);
   return (
     <>
-      <nav className="mx-auto max-w-7xl px-4 pt-6 text-xs text-muted lg:px-6"><Link href="/" className="hover:text-forest">Home</Link> / <span className="text-ink">Offers</span></nav>
-      <div className="mx-auto max-w-7xl px-4 py-8 lg:px-6">
-        <h1 className="text-4xl font-bold text-forest">Latest offers</h1>
+      <Crumbs items={[['Offers']]} />
+      <PageBanner title="Latest offers" />
+      <div className="mx-auto max-w-7xl px-4 pb-12 pt-6 lg:px-6">
         {offers.length === 0 && <p className="mt-6 text-muted">No offers running right now — check back soon.</p>}
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {offers.map((o, i) => (
             <Reveal key={o.id} delay={i * 0.06}>
               <article className="card flex h-full flex-col p-5 transition hover:-translate-y-1 hover:shadow-lift">
@@ -35,8 +36,8 @@ export default async function Offers() {
           ))}
         </div>
         {deals.length > 0 && (
-          <section className="mt-20">
-            <h2 className="text-3xl font-bold text-forest">Biggest discounts right now</h2>
+          <section className="mt-11">
+            <h2 className="text-2xl font-semibold">Biggest discounts right now</h2>
             <div className="mt-6"><ProductGrid items={deals} wished={wished} /></div>
           </section>
         )}

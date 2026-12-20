@@ -11,6 +11,7 @@ import { Countdown } from '@/components/landing';
 import { toggleWishlist } from '@/app/actions/wishlist';
 import { cn, discount, pointsFor, priceText, SHOP, taka } from '@/lib/utils';
 import type { OptionGroup, Swatch } from '@/lib/db/schema';
+import { ProductArt } from '@/components/product-art';
 import { Gallery } from './gallery';
 
 export type DetailProduct = {
@@ -93,8 +94,8 @@ export function ProductDetail({ p, rating, wished, offer, delivery }: {
   return (
     <>
       {/* share / save / compare bar */}
-      <div className="mx-auto mt-4 max-w-7xl px-4 lg:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-full bg-paper px-5 py-2.5 shadow-soft ring-1 ring-bark/5">
+      <div className="mx-auto mt-3.5 max-w-7xl px-4 lg:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-paper px-4 py-1.5 shadow-soft">
           <div className="flex items-center gap-1 text-sm">
             <span className="mr-1 flex items-center gap-1.5 font-semibold"><Share2 className="size-4" /> Share:</span>
             <button onClick={() => share('facebook')} className="rounded-full px-2.5 py-1 text-xs font-semibold text-[#1877f2] hover:bg-sand" aria-label="Share on Facebook">Facebook</button>
@@ -114,14 +115,14 @@ export function ProductDetail({ p, rating, wished, offer, delivery }: {
         </div>
       </div>
 
-      <section className="mx-auto grid max-w-7xl gap-8 px-4 py-6 lg:grid-cols-[minmax(0,460px)_1fr] lg:gap-12 lg:px-6">
-        <div className="lg:sticky lg:top-20 lg:self-start">
-          <Gallery images={gallery} name={p.name} icon={p.icon} active={Math.min(active, Math.max(0, gallery.length - 1))} onActive={setActive} badges={badges} />
-        </div>
+      <section className="mx-auto grid max-w-7xl gap-3.5 px-4 pb-8 pt-3.5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:px-6">
+        <div className="rounded-lg bg-paper p-4 shadow-soft"><div className="lg:sticky lg:top-20">
+          <Gallery images={gallery} name={p.name} icon={p.icon} hex={swatch?.hex} active={Math.min(active, Math.max(0, gallery.length - 1))} onActive={setActive} badges={badges} />
+        </div></div>
 
-        <div>
-          <p className="eyebrow">{p.brand} · {p.categoryName}</p>
-          <h1 className="mt-2 text-2xl font-bold leading-tight text-forest md:text-3xl">{p.name}</h1>
+        <div className="rounded-lg bg-paper p-5 shadow-soft md:p-6">
+          <p className="eyebrow">{[p.brand, p.categoryName].filter(Boolean).join(' · ')}</p>
+          <h1 className="mt-1.5 text-2xl font-medium leading-tight md:text-[27px]">{p.name}</h1>
           <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm">
             <span className="flex">{[1, 2, 3, 4, 5].map((s) => <Star key={s} className={cn('size-4', s <= Math.round(rating.avg) ? 'fill-amber text-amber' : 'text-bark/25')} />)}</span>
             <span className="text-muted">{rating.count ? `${rating.avg.toFixed(1)} · ${rating.count} review${rating.count > 1 ? 's' : ''}` : 'No reviews yet'}</span>
@@ -173,7 +174,7 @@ export function ProductDetail({ p, rating, wished, offer, delivery }: {
               <div className="mt-2 flex flex-wrap gap-2">
                 {p.colors.map((c) => (
                   <button key={c.name} onClick={() => pickColor(c)} aria-label={c.name} title={c.name} aria-pressed={color === c.name}
-                    className={cn('size-9 overflow-hidden rounded-full ring-2 ring-offset-2 ring-offset-cream transition', color === c.name ? 'ring-ember' : 'ring-bark/15 hover:ring-bark/40')}
+                    className={cn('size-9 overflow-hidden rounded-full ring-2 ring-offset-2 ring-offset-paper transition', color === c.name ? 'ring-ember' : 'ring-bark/15 hover:ring-bark/40')}
                     style={{ background: `radial-gradient(circle at 35% 30%, #ffffff77, ${c.hex} 55%)` }}>
                     {c.image && <img src={c.image} alt="" className="size-full object-cover" />}
                   </button>
@@ -230,7 +231,7 @@ export function ProductDetail({ p, rating, wished, offer, delivery }: {
           </>)}
 
           {/* delivery info (Bangla, like local shops) */}
-          <ul className="bangla mt-6 space-y-2 rounded-3xl border border-bark/10 bg-paper p-5 text-[13.5px] leading-relaxed">
+          <ul className="bangla mt-6 space-y-2 rounded-lg bg-cream p-4 text-[13.5px] leading-relaxed">
             <li>• <b>ডেলিভারি সময়:</b> {delivery.district}-এর ভেতরে ১–২ দিন (৳{bn(delivery.inside)}), বাইরে ৩–৫ দিন (৳{bn(delivery.outside)})। ৳{bn(delivery.freeOver)}-এর বেশি অর্ডারে ফ্রি ডেলিভারি।</li>
             {p.preorder && <li>• <b>প্রি-অর্ডার:</b> {p.preorderNote || 'প্রি-অর্ডার পণ্য আসতে ১৫–২০ দিন সময় লাগবে।'}</li>}
             <li>• <b>ক্যাশ অন ডেলিভারি:</b> পণ্য হাতে পেয়ে টাকা দেওয়ার সুবিধা আছে।</li>
@@ -252,7 +253,7 @@ export function ProductDetail({ p, rating, wished, offer, delivery }: {
             className="fixed inset-x-0 bottom-0 z-40 border-t border-bark/10 bg-paper/95 shadow-[0_-12px_30px_-20px_rgb(43_26_16/.5)] backdrop-blur">
             <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 pr-24 lg:px-6 lg:pr-24">
               <span className="hidden size-12 shrink-0 overflow-hidden rounded-full bg-sand sm:block">
-                {gallery[0] && <img src={swatch?.image || gallery[0]} alt="" className="size-full object-cover" />}
+                {gallery[0] ? <img src={swatch?.image || gallery[0]} alt="" className="size-full object-cover" /> : <ProductArt icon={p.icon} name={p.name} hex={swatch?.hex} shadow={false} className="size-full p-1.5" />}
               </span>
               <span className="hidden min-w-0 flex-1 md:block">
                 <b className="line-clamp-1 text-sm">{p.name}</b>

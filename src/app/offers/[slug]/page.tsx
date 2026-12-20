@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Crumbs } from '@/components/crumbs';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { eq } from 'drizzle-orm';
@@ -27,8 +28,8 @@ export default async function OfferPage({ params }: PageProps<'/offers/[slug]'>)
   const ended = o.endsAt < new Date();
   return (
     <div className="bg-sand/30 pb-16">
-      <nav className="mx-auto max-w-7xl px-4 pt-6 text-xs text-muted lg:px-6"><Link href="/" className="hover:text-forest">Home</Link> / <Link href="/offers" className="hover:text-forest">Offers</Link> / <span className="text-ink">{o.title}</span></nav>
-      <article className="mx-auto mt-6 max-w-3xl rounded-[2rem] bg-paper p-5 shadow-soft ring-1 ring-bark/5 md:p-10">
+      <Crumbs items={[['Offers', '/offers'], [o.title]]} />
+      <article className="mx-auto mt-6 max-w-3xl rounded-2xl bg-paper p-5 shadow-soft ring-1 ring-bark/5 md:p-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link href="/offers" className="flex items-center gap-2 font-sans text-xl font-semibold"><ArrowLeft className="size-5" /> Offer details</Link>
           {ended ? <span className="chip bg-bark text-cream">Offer ended</span> : (

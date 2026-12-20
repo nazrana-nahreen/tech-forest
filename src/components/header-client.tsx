@@ -37,7 +37,7 @@ export function HeaderBar({ menus, user, phone, offerCount }: {
         {pathname !== '/' && (
           <Link href="/" className="grid size-10 place-items-center rounded-full text-ember hover:bg-forest/8 lg:hidden" aria-label="Home"><House className="size-[19px]" /></Link>
         )}
-        <Link href="/offers" className="hidden items-center gap-1.5 rounded-full px-2 py-2 text-[13px] font-semibold hover:bg-forest/8 lg:flex">
+        <Link href="/offers" className="hidden items-center gap-1.5 px-2 py-2 font-nav text-[14px] font-semibold uppercase text-ink/75 hover:text-forest lg:flex">
           <span className="relative text-ember">
             <Gift className="size-[17px]" />
             {offerCount > 0 && <span className="absolute -right-1 -top-1 size-2 animate-ping rounded-full bg-ember" />}
@@ -45,7 +45,7 @@ export function HeaderBar({ menus, user, phone, offerCount }: {
           Offers
         </Link>
         <Link href={accountHref} title={user ? (user.role === 'admin' ? 'Admin panel' : 'My account') : 'Login or register'}
-          className="hidden items-center gap-1.5 rounded-full bg-forest px-3 py-2 text-[13px] font-semibold text-cream transition hover:bg-forest-deep lg:flex">
+          className="hidden items-center gap-1.5 rounded-lg bg-forest px-3 py-1.5 font-nav text-[14px] font-semibold uppercase text-cream transition hover:bg-forest-deep lg:flex">
           {user?.role === 'admin' ? <LayoutDashboard className="size-4" /> : <UserRound className="size-4" />}
           <span className="max-w-20 truncate">{user ? user.name.split(' ')[0] : 'Login'}</span>
         </Link>
@@ -132,7 +132,7 @@ export function HeaderNav({ menus }: { menus: MenuDef[] }) {
   const enter = (k: string) => { if (timer.current) clearTimeout(timer.current); setOpenMenu(k); };
   const leave = () => { timer.current = setTimeout(() => setOpenMenu(null), 140); };
   const active = (href: string) => pathname === href || pathname.startsWith(href + '/');
-  const link = 'relative whitespace-nowrap rounded-full px-1.5 py-2 text-[13px] font-medium transition-colors hover:bg-forest/8 hover:text-forest xl:px-2';
+  const link = 'relative whitespace-nowrap px-[5px] py-2 font-nav text-[14px] font-semibold uppercase text-ink/75 transition-colors hover:text-forest xl:px-[7px]';
 
   return (
     <nav className="ml-auto hidden lg:block" aria-label="Main">

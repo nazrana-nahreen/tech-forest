@@ -29,22 +29,21 @@ export function RecommendRails({ title = 'You might also like', best, together, 
   const tab = tabs.find((t) => t.key === active) ?? tabs[0];
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16 lg:px-6">
+    <section className="mx-auto max-w-7xl px-4 py-11 lg:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">Recommendations</p>
-          <h2 className="mt-2 text-3xl font-bold text-forest md:text-4xl">{title}</h2>
+          <h2 className="text-2xl font-semibold md:text-3xl">{title}</h2>
         </div>
-        <div role="tablist" className="flex flex-wrap gap-1 rounded-full bg-sand/70 p-1">
+        <div role="tablist" className="flex flex-wrap gap-5 border-b border-ink/15">
           {tabs.map((t) => (
             <button key={t.key} role="tab" aria-selected={tab.key === t.key} onClick={() => setActive(t.key)}
-              className={cn('rounded-full px-4 py-2 text-[13px] font-semibold transition', tab.key === t.key ? 'bg-forest text-cream shadow' : 'text-bark hover:text-forest')}>
+              className={cn('-mb-px border-b-[3px] pb-2 pt-1 text-[13.5px] font-semibold transition', tab.key === t.key ? 'border-forest text-ink' : 'border-transparent text-muted hover:text-forest')}>
               {t.label}
             </button>
           ))}
         </div>
       </div>
-      <div key={tab.key} className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
+      <div key={tab.key} className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
         {tab.items.slice(0, 4).map((p, i) => <ProductCard key={p.id} p={p} index={i} wished={wished.includes(p.id)} />)}
       </div>
     </section>

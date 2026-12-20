@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Crumbs, PageBanner } from '@/components/crumbs';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { SHOP } from '@/lib/utils';
@@ -86,16 +86,17 @@ export default async function Info({ params }: PageProps<'/info/[slug]'>) {
   const p = pages()[slug];
   if (!p) notFound();
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <nav className="text-xs text-muted"><Link href="/" className="hover:text-forest">Home</Link> / <span className="text-ink">{p.title}</span></nav>
-      <h1 className="mt-6 text-4xl font-bold text-forest">{p.title}</h1>
-      <p className="mt-3 text-lg text-bark/80">{p.intro}</p>
+    <>
+      <Crumbs items={[[p.title]]} />
+      <PageBanner title={p.title} text={p.intro} />
+    <div className="mx-auto max-w-4xl space-y-3.5 px-4 pb-12 pt-6">
       {p.sections.map((s) => (
-        <section key={s.h} className="mt-8 rounded-3xl bg-paper p-5 shadow-soft ring-1 ring-bark/5">
+        <section key={s.h} className="border-l-4 border-forest bg-paper p-5 shadow-soft">
           <h2 className="font-sans text-xl font-semibold">{s.h}</h2>
           <ul className="mt-3 space-y-2 text-bark/85">{s.p.map((t) => <li key={t} className="flex gap-2"><span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-ember" />{t}</li>)}</ul>
         </section>
       ))}
     </div>
+    </>
   );
 }

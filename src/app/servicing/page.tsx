@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { Crumbs } from '@/components/crumbs';
 import type { Metadata } from 'next';
 import { CheckCircle2, Clock, ShieldCheck, Stethoscope, Truck } from 'lucide-react';
 import { getServices } from '@/lib/queries';
@@ -21,12 +22,13 @@ export default async function Servicing({ searchParams }: PageProps<'/servicing'
 
   return (
     <>
-      <section className="logs">
+      <Crumbs items={[['Servicing']]} />
+      <section className="hero-band">
         <div className="mx-auto grid max-w-7xl items-center gap-x-8 gap-y-10 px-4 py-9 lg:grid-cols-[1.1fr_1fr] lg:px-6">
           <div>
-            <p className="eyebrow !text-amber">Servicing & repair</p>
-            <h1 className="mt-3 text-4xl font-bold leading-tight md:text-6xl">We bring your devices<br />back to life.</h1>
-            <p className="mt-4 max-w-xl text-cream/75">Laptop, desktop and mobile servicing by trained technicians. Free diagnosis, a clear quote before work starts, and a tracking code from drop-off to pickup.</p>
+            <p className="eyebrow">Servicing & repair</p>
+            <h1 className="mt-2 text-3xl font-semibold leading-tight text-ink/85 md:text-5xl">We bring your devices<br />back to life.</h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink/70">Laptop, desktop and mobile servicing by trained technicians. Free diagnosis, a clear quote before work starts, and a tracking code from drop-off to pickup.</p>
           </div>
           <Reveal className="mx-auto w-full max-w-xl">
             <Image src="/images/servicing.webp" alt="Two technicians repairing a phone, a laptop and a desktop" width={966} height={718} priority sizes="(min-width: 1024px) 560px, 92vw" className="h-auto w-full" />
@@ -34,7 +36,7 @@ export default async function Servicing({ searchParams }: PageProps<'/servicing'
           <ul className="grid gap-3 text-sm sm:grid-cols-2 lg:col-span-2 lg:grid-cols-4">
             {[[Stethoscope, 'Free diagnosis', 'We find the fault before you pay anything'], [Truck, 'Home pickup', 'Our vehicle collects and returns your device'], [ShieldCheck, '30-day warranty', 'On every repair, parts and labour'], [Clock, 'Same-day for most fixes', 'Screens, batteries and ports']].map(([I, t, s]) => {
               const Icon = I as typeof Clock;
-              return <li key={t as string} className="flex items-center gap-3 rounded-2xl bg-cream/10 p-3 ring-1 ring-cream/15"><Icon className="size-6 shrink-0 text-amber" /><span><b className="block">{t as string}</b><span className="text-cream/70">{s as string}</span></span></li>;
+              return <li key={t as string} className="flex items-center gap-3 rounded-2xl bg-paper/80 p-3 shadow-soft"><Icon className="size-6 shrink-0 text-forest" /><span><b className="block">{t as string}</b><span className="text-muted">{s as string}</span></span></li>;
             })}
           </ul>
         </div>
@@ -70,11 +72,11 @@ export default async function Servicing({ searchParams }: PageProps<'/servicing'
         <p className="mt-4 text-xs text-muted">Prices are starting labour costs; parts are quoted after diagnosis. You approve every quote before we start.</p>
       </section>
 
-      <section id="book" className="grain scroll-mt-24">
+      <section id="book" className="scroll-mt-24 bg-sand/60">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 lg:grid-cols-[1fr_1.3fr] lg:px-6">
           <div>
             <p className="eyebrow">Book a repair</p>
-            <h2 className="mt-2 text-4xl font-bold text-forest">Tell us what’s wrong</h2>
+            <h2 className="mt-2 text-2xl font-semibold md:text-3xl">Tell us what’s wrong</h2>
             <ol className="mt-6 space-y-4">
               {['Book online — walk in, or choose home pickup and our van collects it.', 'We diagnose for free and send you a quote.', 'You approve, we repair and test.', 'Collect it, or we deliver it back to your door.'].map((t, i) => (
                 <li key={t} className="flex gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-ember font-bold text-white">{i + 1}</span><span className="pt-1">{t}</span></li>

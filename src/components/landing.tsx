@@ -1,15 +1,12 @@
 'use client';
-/* Animated building blocks for the landing page only. Inner pages use the lighter <Reveal>. */
+/* Animated building blocks for the landing page. Inner pages use the lighter <Reveal>. */
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import {
-  AnimatePresence, animate, motion, MotionConfig, useInView, useMotionTemplate, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue,
-} from 'motion/react';
-import { ArrowRight, ChevronDown, Wrench } from 'lucide-react';
+import { AnimatePresence, motion, MotionConfig, useMotionTemplate, useMotionValue, useMotionValueEvent, useScroll, useSpring } from 'motion/react';
+import { ArrowRight, Wrench } from 'lucide-react';
 import { HeroScene } from './hero-scene';
 import { LineIcon } from './line-icon';
 import { cn } from '@/lib/utils';
-
 
 /** The home page always animates, also when the visitor's system asks for less motion (the shop owner's choice).
     globals.css looks for `.home-motion`; it must stay a real box, Next.js measures it to scroll to the top. Inner pages still follow the system setting. */
@@ -37,22 +34,10 @@ function treeRow(seed: number, count: number, base: number, min: number, max: nu
   for (let i = 0; i < count; i++) d += pine((i / (count - 1)) * 1700 - 50 + (r() - 0.5) * 60, base + r() * 12, min + r() * (max - min));
   return d + ` M-100,${base} H1800 V700 H-100 Z`;
 }
-const LAYERS = [
-  { d: treeRow(7, 26, 470, 120, 210), fill: '#2a5a36', depth: 0.25, opacity: 0.55 },
-  { d: treeRow(19, 18, 520, 170, 290), fill: '#1b4426', depth: 0.5, opacity: 0.85 },
-  { d: treeRow(42, 12, 585, 230, 380), fill: '#0d2414', depth: 0.9, opacity: 1 },
-];
-const FIREFLIES = (() => {
-  const r = rng(2026);
-  return Array.from({ length: 34 }, (_, i) => ({
-    id: i, left: r() * 100, top: 18 + r() * 70, size: 2 + r() * 4, dur: 5 + r() * 7, delay: r() * 6, dx: (r() - 0.5) * 80, dy: (r() - 0.5) * 60,
-  }));
-})();
-
 /* The two promises of the shop, taking turns in the hero. `mark` is the underlined amber part. */
 const HEADLINES = [
   { lines: ['Best accessories', 'in'], mark: 'budget', size: '' },
-  { lines: ['Find reliable', 'multi-device repair', 'in'], mark: 'one place', size: 'text-[.74em] leading-[1.08]' },
+  { lines: ['Find reliable', 'multi-device repair', 'in'], mark: 'one place', size: 'text-[.82em]' },
 ];
 function HeroHeadline() {
   const [at, setAt] = useState(0);
@@ -70,7 +55,7 @@ function HeroHeadline() {
   });
   const last = before(words.length);
   return (
-    <h1 className="grid text-[40px] font-bold leading-[1.04] sm:text-5xl lg:text-[62px]">
+    <h1 className="grid text-[34px] font-semibold leading-[1.12] text-ink/85 sm:text-[42px] lg:text-[46px]">
       <span className="sr-only">{HEADLINES.map((x) => `${x.lines.join(' ')} ${x.mark}.`).join(' ')}</span>
       {/* invisible copies of both keep the space fixed, so nothing below jumps when they swap */}
       {HEADLINES.map((x) => (
@@ -87,7 +72,7 @@ function HeroHeadline() {
                 {l < words.length - 1 && <br />}
               </span>
             ))}
-            <motion.span className="relative inline-block whitespace-nowrap text-amber" variants={word(last)}>
+            <motion.span className="relative inline-block whitespace-nowrap text-forest" variants={word(last)}>
               {h.mark}
               <svg viewBox="0 0 300 20" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-[.22em] w-full overflow-visible">
                 <motion.path d="M4 14c60-10 160-12 292-4" fill="none" stroke="#e8692a" strokeWidth="6" strokeLinecap="round"
@@ -101,194 +86,50 @@ function HeroHeadline() {
   );
 }
 
+const TREES = treeRow(19, 22, 560, 90, 190);
+
+/** Types a line, waits, wipes it and goes on to the next. */
+const TYPED = ['Chargers, cables and power banks', 'Headphones, earbuds and speakers', 'Mobile, laptop and desktop repair', 'Drones, robots and science projects'];
+function Typed() {
+  const [s, setS] = useState({ line: 0, n: 0, back: false });
+  const full = TYPED[s.line];
+  useEffect(() => {
+    const done = !s.back && s.n === full.length;
+    const id = setTimeout(() => setS((x) => {
+      if (done) return { ...x, back: true };
+      if (x.back && x.n === 0) return { line: (x.line + 1) % TYPED.length, n: 0, back: false };
+      return { ...x, n: x.n + (x.back ? -1 : 1) };
+    }), done ? 1800 : s.back ? 18 : 48);
+    return () => clearTimeout(id);
+  }, [s, full]);
+  return (
+    <p className="mt-4 flex h-9 w-full max-w-[440px] items-center bg-forest px-3 text-[14px] font-medium text-cream sm:text-base">
+      <span className="sr-only">{TYPED.join('. ')}</span>
+      <span aria-hidden="true">{full.slice(0, s.n)}<span className="ml-0.5 inline-block h-4 w-[7px] translate-y-0.5 animate-pulse bg-amber" /></span>
+    </p>
+  );
+}
+
 /* ============================================================
-   HERO — night forest with parallax layers, fireflies and an orbit of devices
+   HERO — a short light banner: words on the left, the unboxing scene on the right
    ============================================================ */
 export function ForestHero() {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const mx = useSpring(useMotionValue(0), { stiffness: 60, damping: 20 });
-  const my = useSpring(useMotionValue(0), { stiffness: 60, damping: 20 });
-  // starts once the bottom of the hero is on screen: on phones the hero is taller than the screen
-  const { scrollYProgress: leaving } = useScroll({ target: ref, offset: ['end end', 'end start'] });
-  const contentY = useTransform(leaving, [0, 1], ['0%', '25%']);
-  const contentO = useTransform(leaving, [0.1, 0.8], [1, 0]);
-  const moonY = useTransform(scrollYProgress, [0, 1], [0, 220]);
-
   return (
-    <section
-      ref={ref}
-      onPointerMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        mx.set((e.clientX - r.left) / r.width - 0.5);
-        my.set((e.clientY - r.top) / r.height - 0.5);
-      }}
-      className="relative isolate flex min-h-[calc(100svh-84px)] flex-col overflow-hidden bg-gradient-to-b from-[#0b1d10] via-forest-deep to-[#1c3a23] text-cream"
-    >
-      {/* moon glow */}
-      <motion.div style={{ y: moonY }} className="pointer-events-none absolute right-[12%] top-[8%] size-[340px] rounded-full bg-[radial-gradient(circle,rgb(242_161_58/.55),rgb(232_105_42/.15)_45%,transparent_70%)] blur-sm" />
-      <motion.div style={{ y: moonY }} className="pointer-events-none absolute right-[14%] top-[46%] size-20 lg:right-[33%] lg:top-[13%] lg:size-28 rounded-full bg-gradient-to-br from-[#ffe3b0] to-amber shadow-[0_0_80px_30px_rgb(242_161_58/.35)]" />
-      {/* stars */}
-      <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(1px_1px_at_20%_15%,#fff,transparent),radial-gradient(1px_1px_at_70%_8%,#fff,transparent),radial-gradient(1.5px_1.5px_at_45%_25%,#ffe3b0,transparent),radial-gradient(1px_1px_at_85%_30%,#fff,transparent),radial-gradient(1px_1px_at_10%_35%,#fff,transparent),radial-gradient(1px_1px_at_58%_12%,#fff,transparent)]" />
-
-      {/* parallax tree layers */}
-      {LAYERS.map((l, i) => <TreeLayer key={i} layer={l} mx={mx} my={my} progress={scrollYProgress} />)}
-
-      {/* fireflies */}
-      {FIREFLIES.map((f) => (
-        <motion.span
-          key={f.id}
-          className="pointer-events-none absolute rounded-full bg-amber shadow-[0_0_12px_4px_rgb(242_161_58/.7)]"
-          style={{ left: `${f.left}%`, top: `${f.top}%`, width: f.size, height: f.size }}
-          animate={{ x: [0, f.dx, 0], y: [0, f.dy, 0], opacity: [0, 1, 0.2, 1, 0] }}
-          transition={{ duration: f.dur, delay: f.delay, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      ))}
-
-      <motion.div style={{ y: contentY, opacity: contentO }} className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-4 pb-8 pt-10 lg:grid-cols-[1.1fr_1fr] lg:px-6">
+    <section className="hero-band relative isolate overflow-hidden">
+      <svg viewBox="0 0 1600 640" preserveAspectRatio="xMidYMax slice" className="pointer-events-none absolute inset-0 -z-10 size-full text-forest opacity-[.07]" aria-hidden="true"><path d={TREES} fill="currentColor" /></svg>
+      <div className="mx-auto grid max-w-7xl items-center gap-x-8 gap-y-6 px-4 pb-6 pt-9 lg:min-h-[500px] lg:grid-cols-[1fr_1.1fr] lg:px-6 lg:py-6">
         <div>
           <HeroHeadline />
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="mt-5 max-w-md text-[15px] leading-relaxed text-cream/75">
-            Mobile accessories and trendy gadgets, honest repairs for mobile, laptop and desktop — with home pickup — and a workshop where students build drones, robots and science projects.
-          </motion.p>
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.05 }} className="mt-9 flex flex-wrap gap-3">
+          <Typed />
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/70">
+            Mobile accessories and trendy gadgets, honest repairs for mobile, laptop and desktop with home pickup, and a workshop where students build drones, robots and science projects.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/accessories" className="btn btn-ember shine">Shop accessories <ArrowRight className="size-4" /></Link>
-            <Link href="/servicing" className="btn border border-cream/30 bg-cream/5 text-cream backdrop-blur hover:bg-cream hover:text-forest"><Wrench className="size-4" /> Book a repair</Link>
-          </motion.div>
+            <Link href="/servicing" className="btn btn-outline text-forest"><Wrench className="size-4" /> Book a repair</Link>
+          </div>
         </div>
-
         <HeroScene />
-      </motion.div>
-
-      <motion.a href="#paths" aria-label="Scroll down" style={{ opacity: contentO }} className="relative z-10 mx-auto mb-24 flex flex-col items-center gap-1 text-[11px] uppercase tracking-[.3em] text-cream/60">
-        Explore
-        <motion.span animate={{ y: [0, 8, 0] }} transition={{ duration: 1.6, repeat: Infinity }}><ChevronDown className="size-5" /></motion.span>
-      </motion.a>
-
-      {/* wave into the cream page */}
-      <svg viewBox="0 0 1440 90" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 z-10 h-16 w-full text-cream" aria-hidden="true">
-        <path d="M0 50 C 240 10 420 90 720 50 S 1200 10 1440 50 V90 H0Z" fill="currentColor" />
-      </svg>
-    </section>
-  );
-}
-
-function TreeLayer({ layer, mx, my, progress }: { layer: (typeof LAYERS)[number]; mx: MotionValue<number>; my: MotionValue<number>; progress: MotionValue<number> }) {
-  const x = useTransform(mx, (v) => v * -40 * layer.depth);
-  const scrollY = useTransform(progress, [0, 1], [0, 160 * (1 - layer.depth)]);
-  const y2 = useTransform(my, (v) => v * -12 * layer.depth);
-  const y = useTransform(() => scrollY.get() + y2.get());
-  return (
-    <motion.svg style={{ x, y, opacity: layer.opacity }} viewBox="0 0 1600 640" preserveAspectRatio="xMidYMax slice" className="pointer-events-none absolute inset-x-[-4%] bottom-0 h-[78%] w-[108%]" aria-hidden="true">
-      <path d={layer.d} fill={layer.fill} />
-    </motion.svg>
-  );
-}
-
-/* ============================================================
-   MARQUEE — two rows sliding in opposite directions
-   ============================================================ */
-export function Marquee({ rows }: { rows: { label: string; icon: string; href: string }[][] }) {
-  return (
-    <section aria-label="Categories" className="relative -mt-2 space-y-3 overflow-hidden py-10 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
-      {rows.map((row, r) => (
-        <div key={r} className={cn('flex w-max gap-3', r % 2 ? 'animate-[marquee_46s_linear_infinite_reverse]' : 'animate-marquee')}>
-          {[...row, ...row].map((x, i) => (
-            <Link key={i} href={x.href} tabIndex={i >= row.length ? -1 : 0} aria-hidden={i >= row.length}
-              className="flex items-center gap-2.5 rounded-full border border-bark/10 bg-paper px-5 py-3 text-sm font-semibold text-forest shadow-soft transition hover:-translate-y-0.5 hover:bg-forest hover:text-cream">
-              <LineIcon name={x.icon} className="size-6" />{x.label}
-            </Link>
-          ))}
-        </div>
-      ))}
-    </section>
-  );
-}
-
-/* ============================================================
-   PATH CARDS — tilt + cursor spotlight
-   ============================================================ */
-export function TiltCard({ children, className, href }: { children: React.ReactNode; className?: string; href: string }) {
-  const rx = useSpring(0, { stiffness: 150, damping: 15 });
-  const ry = useSpring(0, { stiffness: 150, damping: 15 });
-  const sx = useMotionValue(50);
-  const sy = useMotionValue(50);
-  const bg = useMotionTemplate`radial-gradient(420px circle at ${sx}% ${sy}%, rgb(242 161 58 / .22), transparent 60%)`;
-  return (
-    <motion.div style={{ rotateX: rx, rotateY: ry, transformPerspective: 900 }} className="h-full"
-      onPointerMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width;
-        const py = (e.clientY - r.top) / r.height;
-        ry.set((px - 0.5) * 12); rx.set((0.5 - py) * 10); sx.set(px * 100); sy.set(py * 100);
-      }}
-      onPointerLeave={() => { rx.set(0); ry.set(0); }}>
-      <Link href={href} className={cn('group relative block h-full overflow-hidden', className)}>
-        <motion.span className="pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ background: bg }} />
-        <span className="relative z-10 block h-full">{children}</span>
-      </Link>
-    </motion.div>
-  );
-}
-
-/* ============================================================
-   COUNTERS
-   ============================================================ */
-export function Counter({ to, suffix = '' }: { to: number; suffix?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: '-40px' });
-  useEffect(() => {
-    if (!inView || !ref.current) return;
-    const el = ref.current;
-    const c = animate(0, to, { duration: 1.8, ease: [0.22, 1, 0.36, 1], onUpdate: (v) => { el.textContent = Math.round(v).toLocaleString('en-IN') + suffix; } });
-    return () => c.stop();
-  }, [inView, to, suffix]);
-  return <span ref={ref}>0{suffix}</span>;
-}
-
-/* ============================================================
-   PINNED HORIZONTAL SCROLL — category showcase
-   ============================================================ */
-export function HorizontalShowcase({ items }: { items: { label: string; icon: string; href: string; count: number; tint: string }[] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const [dist, setDist] = useState(0);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const x = useTransform(scrollYProgress, [0, 1], [0, -dist]);
-  const bar = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
-  useEffect(() => {
-    const measure = () => { if (track.current) setDist(Math.max(0, track.current.scrollWidth - window.innerWidth + 48)); };
-    measure();
-    const ro = new ResizeObserver(measure);
-    if (track.current) ro.observe(track.current);
-    return () => ro.disconnect();
-  }, []);
-  return (
-    <section ref={ref} className="relative bg-forest-deep text-cream" style={{ height: `calc(100vh + ${dist}px)` }}>
-      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 opacity-[.07] [background:repeating-radial-gradient(circle_at_80%_20%,transparent_0_22px,#c8955f_22px_24px)]" />
-        <div className="relative mx-auto w-full max-w-7xl px-4 lg:px-6">
-          <p className="eyebrow !text-amber">Shop by category</p>
-          <h2 className="mt-2 max-w-xl text-4xl font-bold md:text-6xl">Every gadget,<br />one forest.</h2>
-          <div className="mt-6 h-1 w-56 overflow-hidden rounded-full bg-cream/10"><motion.div className="h-full rounded-full bg-ember" style={{ width: bar }} /></div>
-        </div>
-        <motion.div ref={track} style={{ x }} className="mt-8 flex w-max gap-4 pl-4 lg:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]">
-          {items.map((c, i) => (
-            <Link key={c.href} href={c.href} className="group relative flex h-[240px] w-[190px] shrink-0 flex-col justify-between overflow-hidden rounded-3xl p-5 ring-1 ring-cream/10 transition hover:-translate-y-2 md:h-[280px] md:w-[225px]"
-              style={{ background: `linear-gradient(160deg, ${c.tint}, #0d2414)` }}>
-              <span className="text-sm font-semibold text-cream/50">{String(i + 1).padStart(2, '0')}</span>
-              <span className="rings absolute -right-16 -top-16 size-56 opacity-30 transition-transform duration-700 group-hover:rotate-90 group-hover:scale-110" />
-              <LineIcon name={c.icon} className="size-20 text-amber transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 md:size-24" strokeWidth={1.3} />
-              <span>
-                <b className="block font-display text-xl">{c.label}</b>
-                <span className="mt-1 flex items-center gap-1 text-sm text-cream/70">{c.count} products <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
-              </span>
-            </Link>
-          ))}
-          <Link href="/accessories" className="grid h-[240px] w-[190px] shrink-0 place-items-center rounded-[2rem] border-2 border-dashed border-cream/25 text-center md:h-[280px] md:w-[225px]">
-            <span><span className="mx-auto grid size-16 place-items-center rounded-full bg-ember"><ArrowRight className="size-7" /></span><b className="mt-4 block font-display text-2xl">See everything</b></span>
-          </Link>
-        </motion.div>
       </div>
     </section>
   );
@@ -321,7 +162,7 @@ export function PickupJourney({ steps }: { steps: { title: string; text: string;
   return (
     <div ref={ref} className="relative">
       <svg viewBox="0 0 1200 340" className="hidden w-full md:block" aria-hidden="true">
-        <path d={ROAD} fill="none" stroke="#ece2cf" strokeWidth="26" strokeLinecap="round" />
+        <path d={ROAD} fill="none" stroke="#dfe7db" strokeWidth="26" strokeLinecap="round" />
         <path d={ROAD} fill="none" stroke="#c8955f" strokeWidth="2" strokeDasharray="14 14" />
         <motion.path ref={path} d={ROAD} fill="none" stroke="#e8692a" strokeWidth="6" strokeLinecap="round" style={{ pathLength: p }} />
         <motion.g style={{ transform }}>
@@ -333,7 +174,7 @@ export function PickupJourney({ steps }: { steps: { title: string; text: string;
           </g>
         </motion.g>
       </svg>
-      <ol className="grid gap-4 md:-mt-10 md:grid-cols-4">
+      <ol className="grid grid-cols-2 gap-3 md:-mt-10 md:gap-4 md:grid-cols-4">
         {steps.map((s, i) => (
           <li key={s.title} className={cn('card relative p-5 transition duration-500', i < lit ? 'ring-2 ring-ember md:-translate-y-2' : 'opacity-80')}>
             <span className={cn('grid size-12 place-items-center rounded-2xl transition-colors duration-500', i < lit ? 'bg-ember text-white' : 'bg-sand text-forest')}>
@@ -345,19 +186,6 @@ export function PickupJourney({ steps }: { steps: { title: string; text: string;
           </li>
         ))}
       </ol>
-    </div>
-  );
-}
-
-/* ============================================================
-   DRAW-ON-SCROLL line art (drone for the student section)
-   ============================================================ */
-export function DrawIcon({ name, className }: { name: string; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: '-80px' });
-  return (
-    <div ref={ref} className={cn('draw', inView && 'draw-in', className)}>
-      <LineIcon name={name} className="size-full" strokeWidth={1.1} />
     </div>
   );
 }
@@ -398,23 +226,3 @@ export function Countdown({ to, light }: { to: string; light?: boolean }) {
   );
 }
 
-/* ============================================================
-   FINAL CTA — falling leaves
-   ============================================================ */
-const LEAVES = (() => {
-  const r = rng(99);
-  return Array.from({ length: 14 }, (_, i) => ({ id: i, left: r() * 100, dur: 9 + r() * 8, delay: r() * 8, size: 14 + r() * 16, drift: (r() - 0.5) * 160 }));
-})();
-export function FallingLeaves() {
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      {LEAVES.map((l) => (
-        <motion.span key={l.id} className="absolute -top-10 block text-amber/70" style={{ left: `${l.left}%`, width: l.size, height: l.size }}
-          animate={{ y: ['0vh', '120vh'], x: [0, l.drift, -l.drift / 2], rotate: [0, 220, 400] }}
-          transition={{ duration: l.dur, delay: l.delay, repeat: Infinity, ease: 'linear' }}>
-          <LineIcon name="leaf" className="size-full" strokeWidth={3} />
-        </motion.span>
-      ))}
-    </div>
-  );
-}

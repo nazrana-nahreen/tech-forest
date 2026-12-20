@@ -66,14 +66,14 @@ export function HeroScene() {
   const img = (name: string) => `/images/hero/${name}.webp`;
   return (
     <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 1, ease: [0.22, 1, 0.36, 1] }}
-      className="relative mx-auto w-full max-w-[560px] lg:top-14 lg:-ml-[10%] lg:w-[112%] lg:max-w-none">
+      className="relative mx-auto w-full max-w-[560px] lg:max-w-[610px]">
       <div ref={ref} role="img" aria-label="Headphones, a camera, a watch, a phone and earbuds floating out of a Tech Forest delivery box"
         className="relative isolate [container-type:inline-size]" style={{ aspectRatio: `${W} / ${H}` }}>
         <div className="absolute -left-[4%] -top-[6%] size-[62%] rounded-full bg-[radial-gradient(circle,rgb(247_226_184/.5),rgb(242_161_58/.2)_45%,transparent_70%)]" />
         {/* a patch of light with soft shadows in it, so things stand on something */}
-        <div className="absolute inset-x-[-2%] bottom-[-4%] h-[38%] bg-[radial-gradient(closest-side,rgb(125_175_120/.42),rgb(80_130_85/.2)_60%,transparent)]" />
-        <div className="absolute bottom-[10%] left-[10%] h-[8%] w-[24%] rounded-[50%] bg-black/45 blur-lg" />
-        <div className="absolute bottom-[11%] left-[26%] h-[10%] w-[68%] rounded-[50%] bg-black/50 blur-xl" />
+        <div className="absolute inset-x-[-2%] bottom-[-4%] h-[38%] bg-[radial-gradient(closest-side,rgb(120_150_118/.4),rgb(140_165_138/.18)_60%,transparent)]" />
+        <div className="absolute bottom-[10%] left-[10%] h-[8%] w-[24%] rounded-[50%] bg-forest-deep/25 blur-lg" />
+        <div className="absolute bottom-[11%] left-[26%] h-[10%] w-[68%] rounded-[50%] bg-forest-deep/30 blur-xl" />
         <img src={img('base')} alt="" className="absolute" style={place([0, 0, 1024, 874])} />
 
         {/* inside of the box and the far flaps, behind whatever drops in */}

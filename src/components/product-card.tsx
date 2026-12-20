@@ -7,7 +7,7 @@ import { GitCompareArrows, Heart, ShoppingBag, Star } from 'lucide-react';
 import type { ProductCard as Card } from '@/lib/queries';
 import { toggleWishlist } from '@/app/actions/wishlist';
 import { useCart } from './cart-provider';
-import { LineIcon } from './line-icon';
+import { ProductArt } from './product-art';
 import { cn, discount, priceText, taka } from '@/lib/utils';
 
 export function ProductCard({ p, wished = false, index = 0 }: { p: Card; wished?: boolean; index?: number }) {
@@ -21,9 +21,8 @@ export function ProductCard({ p, wished = false, index = 0 }: { p: Card; wished?
   const ask = p.price <= 0;
   const needsChoice = p.options.length > 0;
   const comparing = compare.includes(p.id);
-  const tint = p.colors[0]?.hex ?? '#1f4d2b';
 
-  const buy = 'mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-forest/8 text-[12.5px] font-semibold text-forest transition hover:bg-forest hover:text-cream disabled:bg-sand disabled:text-muted';
+  const buy = 'mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-forest/12 text-[12.5px] font-semibold text-forest transition hover:bg-forest hover:text-cream disabled:bg-sand disabled:text-muted';
 
   const heart = () => start(async () => {
     const r = await toggleWishlist(p.id);
@@ -53,7 +52,7 @@ export function ProductCard({ p, wished = false, index = 0 }: { p: Card; wished?
         <Heart className={cn('size-4', fav ? 'fill-ember text-ember' : 'text-bark')} />
       </button>
 
-      <Link href={`/product/${p.slug}`} className="relative block aspect-[5/4] overflow-hidden border-b border-bark/5" style={{ background: p.images[0] ? '#fff' : `radial-gradient(circle at 50% 55%, ${tint}14, transparent 65%), #f3ecdf` }}>
+      <Link href={`/product/${p.slug}`} className="relative block aspect-square overflow-hidden bg-white">
         {p.images[0] ? (
           <>
             <img src={p.images[0]} alt={p.name} className="relative size-full object-contain transition duration-500 group-hover:scale-[1.03]" loading="lazy" />
@@ -61,21 +60,21 @@ export function ProductCard({ p, wished = false, index = 0 }: { p: Card; wished?
           </>
         ) : (
           <div className="relative grid size-full place-items-center">
-            <LineIcon name={p.categoryIcon || 'box'} className="size-[34%] text-bark/80 transition-transform duration-500 group-hover:scale-105" strokeWidth={1.3} />
+            <ProductArt icon={p.categoryIcon} name={p.name} hex={p.colors[0]?.hex} className="size-[74%] transition-transform duration-500 group-hover:scale-105" />
           </div>
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col p-3">
+      <div className="flex flex-1 flex-col bg-sand/55 p-3 text-center">
         <p className="truncate text-[11px] text-muted">{[p.brand, p.categoryName].filter(Boolean).join(" · ")}</p>
-        <Link href={`/product/${p.slug}`} className="mt-0.5 line-clamp-2 min-h-[2.75em] text-sm font-medium leading-snug hover:text-forest">{p.name}</Link>
+        <Link href={`/product/${p.slug}`} className="mt-0.5 line-clamp-2 min-h-[2.75em] text-sm font-semibold leading-snug hover:text-forest">{p.name}</Link>
         {p.reviewCount > 0 && (
-          <p className="mt-1 flex items-center gap-1 text-xs text-muted">
+          <p className="mt-1 flex items-center justify-center gap-1 text-xs text-muted">
             <Star className="size-3.5 fill-amber text-amber" /> {p.rating.toFixed(1)} <span>({p.reviewCount})</span>
           </p>
         )}
         {p.colors.length > 1 && (
-          <div className="mt-2 flex items-center gap-1.5">
+          <div className="mt-2 flex items-center justify-center gap-1.5">
             {p.colors.slice(0, 4).map((c) => (
               <span key={c.name} title={c.name} className="size-3.5 overflow-hidden rounded-full ring-1 ring-paper outline outline-1 outline-bark/20" style={{ background: c.hex }}>
                 {c.image && <img src={c.image} alt="" className="size-full object-cover" />}
@@ -85,7 +84,7 @@ export function ProductCard({ p, wished = false, index = 0 }: { p: Card; wished?
           </div>
         )}
         <div className="mt-auto pt-2.5">
-          <p className="flex flex-wrap items-baseline gap-x-2">
+          <p className="flex flex-wrap items-baseline justify-center gap-x-2">
             <span className={cn('font-bold text-forest', ask ? 'text-sm' : 'text-base')}>{priceText(p.price)}</span>
             {off > 0 && <s className="text-xs text-muted">{taka(p.comparePrice)}</s>}
           </p>
