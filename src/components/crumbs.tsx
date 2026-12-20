@@ -1,16 +1,7 @@
 import { T } from '@/components/lang';
 import { Fragment } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-
-/** Pine made of stripes: the marker at the start of every path bar. */
-export function Pine({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 44" className={className} aria-hidden="true" fill="currentColor">
-      {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M${20 - (i + 1) * 3} ${4 + i * 6}h${(i + 1) * 6}l1.6 3.4H${20 - (i + 1) * 3 - 1.6}z`} />)}
-      <path d="M18 41h4v3h-4z" />
-    </svg>
-  );
-}
 
 /** The path bar at the top of every inner page. The last item is the page itself. */
 export function Crumbs({ items, heading = false }: { items: [label: string, href?: string][]; heading?: boolean }) {
@@ -18,8 +9,8 @@ export function Crumbs({ items, heading = false }: { items: [label: string, href
   return (
     <div className="bg-paper">
       <nav aria-label="Breadcrumb" className="mx-auto max-w-7xl px-4 py-2.5 lg:px-6">
-        <div className="relative flex min-h-11 items-center border-y border-ink/25 pl-9 sm:justify-center sm:px-12">
-          <Pine className="absolute left-0 top-1/2 h-8 -translate-y-1/2 text-forest" />
+        <div className="relative flex min-h-11 items-center border-y border-ink/25 pl-10 sm:justify-center sm:px-12">
+          <Image src="/images/logo.webp" alt="" width={32} height={32} loading="eager" className="absolute left-0 top-1/2 size-8 -translate-y-1/2 rounded-full" />
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 py-1.5 text-[13px] text-muted">
             <Link href="/" className="font-semibold text-forest hover:text-ember"><T>Home</T></Link>
             {items.map(([label, href], i) => (

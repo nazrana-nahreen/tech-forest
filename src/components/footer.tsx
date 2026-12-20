@@ -14,7 +14,6 @@ const WhatsApp = ({ className }: { className?: string }) => (
 );
 import { SHOP } from '@/lib/utils';
 import { FooterForm } from './footer-form';
-import { Pine } from './crumbs';
 
 type Links = [label: string, href: string][];
 const COLUMNS: [string, Links][] = [
@@ -65,7 +64,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-cream/70">
-          <p className="flex items-center gap-2 font-nav text-xl font-extrabold uppercase text-cream"><Pine className="h-6 text-amber" /><T>Tech Forest</T></p>
+          <p className="flex items-center gap-2 font-nav text-xl font-extrabold uppercase text-cream"><Image src="/images/logo.webp" alt="" width={40} height={40} className="size-10 rounded-full ring-1 ring-cream/30" /><T>Tech Forest</T></p>
           <p>© {new Date().getFullYear()} <T>Tech Forest | All rights reserved</T></p>
           <div className="sm:text-right">
             <p><T>Accessories · Servicing · Student projects</T></p>
